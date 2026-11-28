@@ -110,8 +110,8 @@ const PROJECTS = [
   { name: 'warp-gate', desc: 'Rapidly deploy modern web apps. Just insert token here.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/warp-gate' },
   { name: 'Respawn', desc: 'Build it. Break it. Respawn. Shape it.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/Respawn' },
   { name: 'treasure-goblin', desc: 'Plenty of utilities to last days or even weeks!', lang: 'TypeScript', langClass: 'ts', url: 'https://github.com/kwehhh/treasure-goblin' },
-  { name: 'nurvus-design-system', desc: 'The NURVUS Design System.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/nurvus-design-system' },
-  { name: 'css-animation-factory', desc: 'A playground of reusable CSS animations.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/css-animation-factory' },
+  { name: 'nurvus-design-system', desc: 'The NURVUS Design System.', lang: 'JavaScript', langClass: 'js', url: 'https://design.nurvus.ai/' },
+  { name: 'css-animation-factory', desc: 'A playground of reusable CSS animations.', lang: 'JavaScript', langClass: 'js', url: 'https://animated.nurvus.ai/' },
 ];
 
 /* ------------------------------------------------------------------ */
