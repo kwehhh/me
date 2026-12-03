@@ -110,8 +110,10 @@ const PROJECTS = [
   { name: 'warp-gate', desc: 'Rapidly deploy modern web apps. Just insert token here.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/warp-gate' },
   { name: 'Respawn', desc: 'Build it. Break it. Respawn. Shape it.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/Respawn' },
   { name: 'treasure-goblin', desc: 'Plenty of utilities to last days or even weeks!', lang: 'TypeScript', langClass: 'ts', url: 'https://github.com/kwehhh/treasure-goblin' },
-  { name: 'nurvus-design-system', desc: 'The NURVUS Design System.', lang: 'JavaScript', langClass: 'js', url: 'https://design.nurvus.ai/' },
-  { name: 'css-animation-factory', desc: 'A playground of reusable CSS animations.', lang: 'JavaScript', langClass: 'js', url: 'https://animated.nurvus.ai/' },
+  // `url` is where the card itself goes. `repo` (optional) adds a
+  // Website + GitHub link row; the card click still goes to `url`.
+  { name: 'nurvus-design-system', desc: 'The NURVUS Design System.', lang: 'JavaScript', langClass: 'js', url: 'https://design.nurvus.ai/', repo: 'https://github.com/kwehhh/nurvus-design-system' },
+  { name: 'css-animation-factory', desc: 'A playground of reusable CSS animations.', lang: 'JavaScript', langClass: 'js', url: 'https://animated.nurvus.ai/', repo: 'https://github.com/kwehhh/css-animation-factory' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -123,6 +125,7 @@ const ICON = {
   linkedin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.55V9h3.57v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>',
   folder: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>',
   ext: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>',
 };
 
 /* ------------------------------------------------------------------ */
@@ -394,15 +397,28 @@ const buildProjects = () =>
       buildFeatured(),
       Spawn({
         className: 'projects',
+        // The card is a <div>, not an <a>, so it can hold its own links
+        // (links can't nest). The name's link stretches over the whole
+        // card (.project-link::after), so clicking anywhere still opens `url`.
         children: PROJECTS.map((p, i) =>
           Spawn({
-            tag: 'a', className: `card project reveal d${i % 3}`, href: p.url, target: '_blank', rel: 'noopener',
+            className: `card project reveal d${i % 3}`,
             children: [
               Spawn({ className: 'project-top', children: [icon(ICON.folder, 'project-folder'), icon(ICON.ext, 'project-ext')] }),
-              Spawn({ tag: 'h3', className: 'project-name', children: p.name }),
+              Spawn({
+                tag: 'h3', className: 'project-name',
+                children: Spawn({ tag: 'a', className: 'project-link', href: p.url, target: '_blank', rel: 'noopener', children: p.name }),
+              }),
               Spawn({ tag: 'p', className: 'project-desc', children: p.desc }),
+              p.repo && Spawn({
+                className: 'project-links',
+                children: [
+                  Spawn({ tag: 'a', className: 'project-chip', href: p.url, target: '_blank', rel: 'noopener', 'aria-label': `${p.name} website`, children: [icon(ICON.globe), 'Website'] }),
+                  Spawn({ tag: 'a', className: 'project-chip', href: p.repo, target: '_blank', rel: 'noopener', 'aria-label': `${p.name} on GitHub`, children: [icon(ICON.github), 'GitHub'] }),
+                ],
+              }),
               Spawn({ className: 'project-lang', children: [Spawn({ className: `lang-dot ${p.langClass}` }), p.lang] }),
-            ],
+            ].filter(Boolean),
           }),
         ),
       }),

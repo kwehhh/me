@@ -340,6 +340,7 @@ body {
 /* ---------- Projects ---------- */
 .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .project {
+  position: relative;          /* anchors the stretched .project-link */
   padding: 24px;
   text-decoration: none;
   color: inherit;
@@ -363,6 +364,33 @@ body {
 .project-lang .lang-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .project-lang .lang-dot.ts { background: #3178c6; }
 .project-lang .lang-dot.js { background: #f1e05a; }
+
+/* Whole-card click: the name's link covers the card. */
+.project-link { color: inherit; text-decoration: none; }
+.project-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.project-link:focus-visible { outline: none; }
+.project-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Website / GitHub chips — sit above the stretched link so they get their own clicks. */
+.project-links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-decoration: none;
+  border: 1px solid var(--border-bright);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.project-chip:hover,
+.project-chip:focus-visible { color: var(--text); border-color: var(--accent); background: rgba(255, 255, 255, 0.08); }
+.project-chip .ico { display: inline-flex; width: 14px; height: 14px; }
+.project-chip .ico svg { width: 14px; height: 14px; }
 
 /* ---------- Footer ---------- */
 .footer {
