@@ -212,6 +212,7 @@ const buildHero = () =>
   Spawn({
     tag: 'header',
     className: 'hero',
+    id: 'top',
     children: [
       Spawn({ tag: 'img', className: 'hero-avatar reveal', src: 'avatar.png', alt: 'John Yagiz' }),
       Spawn({ tag: 'h1', className: 'hero-name reveal d1', children: 'John Yagiz' }),
@@ -234,7 +235,7 @@ const buildHero = () =>
 
 const buildAbout = () =>
   Spawn({
-    tag: 'section', className: 'section',
+    tag: 'section', className: 'section', id: 'about',
     children: [
       eyebrow('About'),
       title('A little about me'),
@@ -302,7 +303,7 @@ const buildStats = () =>
 
 const buildSkills = () =>
   Spawn({
-    tag: 'section', className: 'section',
+    tag: 'section', className: 'section', id: 'skills',
     children: [
       eyebrow('Capabilities'),
       title('Skills & strengths'),
@@ -333,7 +334,7 @@ const buildSkills = () =>
 
 const buildExperience = () =>
   Spawn({
-    tag: 'section', className: 'section',
+    tag: 'section', className: 'section', id: 'career',
     children: [
       eyebrow('Career'),
       title('Where I\u2019ve worked'),
@@ -390,7 +391,7 @@ const buildFeatured = () =>
 
 const buildProjects = () =>
   Spawn({
-    tag: 'section', className: 'section',
+    tag: 'section', className: 'section', id: 'projects',
     children: [
       eyebrow('Projects'),
       title('Things I\u2019ve been building'),
@@ -427,7 +428,7 @@ const buildProjects = () =>
 
 const buildFooter = () =>
   Spawn({
-    tag: 'footer', className: 'footer reveal',
+    tag: 'footer', className: 'footer reveal', id: 'contact',
     children: [
       eyebrow('Get in touch'),
       Spawn({ tag: 'h2', children: 'Let\u2019s build something delightful' }),
