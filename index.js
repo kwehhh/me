@@ -107,6 +107,8 @@ const EXPERIENCE = [
 ];
 
 const PROJECTS = [
+  // A live app whose code isn't public: the card links the site only (no `repo`, so no GitHub link).
+  { name: 'FieldRun', desc: 'Site photos, done right. Your crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.', lang: 'TypeScript', langClass: 'ts', url: 'https://fieldrun.app/' },
   { name: 'warp-gate', desc: 'Rapidly deploy modern web apps. Just insert token here.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/warp-gate' },
   { name: 'Respawn', desc: 'Build it. Break it. Respawn. Shape it.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/Respawn' },
   { name: 'treasure-goblin', desc: 'Plenty of utilities to last days or even weeks!', lang: 'TypeScript', langClass: 'ts', url: 'https://github.com/kwehhh/treasure-goblin' },
