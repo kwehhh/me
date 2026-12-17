@@ -455,6 +455,10 @@ const buildFooter = () =>
               '.',
             ],
           }),
+          Spawn({
+            tag: 'span', className: 'footer-privacy',
+            children: 'This site counts visits and which parts get read on its own server: no cookies, nothing shared, and browsers that ask not to be tracked are skipped.',
+          }),
         ],
       }),
     ],
