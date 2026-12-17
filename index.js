@@ -107,8 +107,16 @@ const EXPERIENCE = [
 ];
 
 const PROJECTS = [
-  // A live app whose code isn't public: the card links the site only (no `repo`, so no GitHub link).
-  { name: 'FieldRun', desc: 'Site photos, done right. Your crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.', lang: 'TypeScript', langClass: 'ts', url: 'https://fieldrun.app/' },
+  // Live apps whose code isn't public: the card links the site only (no `repo`, so no GitHub link),
+  // with a `cta` button to it. `desc` as a list = one paragraph each; `credit` = a line under it.
+  { name: 'FieldRun', desc: ['Site photos, done right.', 'Your crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.'], lang: 'TypeScript', langClass: 'ts', url: 'https://fieldrun.app/', cta: 'Visit fieldrun.app' },
+  // Image Slicer: was a wider "Featured build" card above the grid; now one card like the rest (John, 17 Dec 2026).
+  {
+    name: 'Image Slicer',
+    desc: ['Upload an image, slice it into a clean grid, and export every piece \u2014 chop chop.', 'A tier-based image-slicing web app (Laravel + Vue) with plan-gated features and a background slicing pipeline.'],
+    credit: { before: 'Built with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
+    lang: 'TypeScript', langClass: 'ts', url: 'https://imageslicer.com', cta: 'Visit imageslicer.com',
+  },
   { name: 'warp-gate', desc: 'Rapidly deploy modern web apps. Just insert token here.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/warp-gate' },
   { name: 'Respawn', desc: 'Build it. Break it. Respawn. Shape it.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/Respawn' },
   { name: 'treasure-goblin', desc: 'Plenty of utilities to last days or even weeks!', lang: 'TypeScript', langClass: 'ts', url: 'https://github.com/kwehhh/treasure-goblin' },
@@ -362,42 +370,12 @@ const buildExperience = () =>
     ],
   });
 
-// Featured collaboration — Image Slicer (with Kamil). Its own richer card
-// above the grid so it can carry a live link, repo link, and a credit.
-const buildFeatured = () =>
-  Spawn({
-    className: 'card project-featured reveal',
-    children: [
-      Spawn({ className: 'tag-cloud', children: [Spawn({ tag: 'span', className: 'tag', children: 'Featured build' })] }),
-      Spawn({ tag: 'h3', className: 'project-name featured-name', children: 'Image Slicer' }),
-      Spawn({
-        tag: 'p', className: 'project-desc',
-        children: 'Upload an image, slice it into a clean grid, and export every piece — chop chop. A tier-based image-slicing web app (Laravel + Vue) with plan-gated features and a background slicing pipeline.',
-      }),
-      Spawn({
-        tag: 'p', className: 'project-desc featured-credit',
-        children: [
-          'Built with ',
-          Spawn({ tag: 'a', className: 'inline-link', href: 'https://github.com/kamaca', target: '_blank', rel: 'noopener', children: 'Kamil' }),
-          '.',
-        ],
-      }),
-      Spawn({
-        className: 'featured-actions',
-        children: [
-          Spawn({ tag: 'a', className: 'btn btn-primary', href: 'https://imageslicer.com', target: '_blank', rel: 'noopener', children: [icon(ICON.ext), 'Visit imageslicer.com'] }),
-        ],
-      }),
-    ],
-  });
-
 const buildProjects = () =>
   Spawn({
     tag: 'section', className: 'section', id: 'projects',
     children: [
       eyebrow('Projects'),
       title('Things I\u2019ve been building'),
-      buildFeatured(),
       Spawn({
         className: 'projects',
         // The card is a <div>, not an <a>, so it can hold its own links
@@ -412,7 +390,16 @@ const buildProjects = () =>
                 tag: 'h3', className: 'project-name',
                 children: Spawn({ tag: 'a', className: 'project-link', href: p.url, target: '_blank', rel: 'noopener', children: p.name }),
               }),
-              Spawn({ tag: 'p', className: 'project-desc', children: p.desc }),
+              // One paragraph per line of `desc`; the last grows, so the language sits at the bottom.
+              Spawn({ className: 'project-desc', children: [].concat(p.desc).map((line) => Spawn({ tag: 'p', children: line })) }),
+              p.credit && Spawn({
+                tag: 'p', className: 'project-credit',
+                children: [p.credit.before, Spawn({ tag: 'a', className: 'inline-link', href: p.credit.href, target: '_blank', rel: 'noopener', children: p.credit.name }), p.credit.after],
+              }),
+              p.cta && Spawn({
+                className: 'project-actions',
+                children: Spawn({ tag: 'a', className: 'btn btn-primary project-cta', href: p.url, target: '_blank', rel: 'noopener', children: [icon(ICON.ext), p.cta] }),
+              }),
               p.repo && Spawn({
                 className: 'project-links',
                 children: [

@@ -338,6 +338,7 @@ body {
 .xp .tag-cloud { margin-top: 14px; }
 
 /* ---------- Projects ---------- */
+/* Every card the same width, and as tall as the others in its row (John, 17 Dec 2026: Image Slicer "equal value to all the other projects"). */
 .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .project {
   position: relative;          /* anchors the stretched .project-link */
@@ -360,6 +361,13 @@ body {
 .project:hover .project-ext { transform: translate(2px, -2px); color: var(--accent); }
 .project-name { font-family: var(--font-body); font-weight: 700; font-size: 1.08rem; margin: 2px 0 0; }
 .project-desc { color: var(--text-dim); font-size: 0.92rem; line-height: 1.55; flex: 1; }
+.project-desc p { margin: 0; }
+.project-desc p + p { margin-top: 0.65em; }
+.project-credit { margin: 0; color: #8f95b6; font-size: 0.92rem; line-height: 1.55; }
+/* A live site's button ("Visit fieldrun.app"): above the stretched card link, so it is its own click. */
+.project-actions { position: relative; z-index: 1; display: flex; margin: 6px 0 8px; }
+.btn.project-cta { padding: 9px 18px; font-size: 0.88rem; gap: 8px; }
+.btn.project-cta .ico { width: 16px; height: 16px; }
 .project-lang { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--text-faint); }
 .project-lang .lang-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .project-lang .lang-dot.ts { background: #3178c6; }
