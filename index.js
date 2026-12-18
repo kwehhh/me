@@ -126,6 +126,8 @@ const PROJECTS = [
     name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: 'img/projects/fieldrun.jpg',
     badges: [['Live', 'live'], ['Private code']],
     line: 'Site photos, done right: the crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.',
+    // John, 17 Dec 2026: "field run is also built together with kamil".
+    credit: { before: 'Built together with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
     stack: ['TypeScript'],
     proof: [['14 days', 'free trial'], ['1 price', 'for the whole crew'], ['14 months', 'photos kept']],
   },
