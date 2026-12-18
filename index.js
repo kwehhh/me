@@ -446,7 +446,8 @@ const buildFooter = () =>
           }),
           Spawn({
             tag: 'span', className: 'footer-privacy',
-            children: 'This site counts visits and which parts get read on its own server: no cookies, nothing shared, and browsers that ask not to be tracked are skipped.',
+            // The whole story is on /privacy/ (17 Dec 2026, John: "ok looks good" to the short line + a small page).
+            children: ['No cookies · ', Spawn({ tag: 'a', className: 'inline-link', href: '/privacy/', children: 'How visits are counted' })],
           }),
         ],
       }),

@@ -10,6 +10,7 @@ const REQUIRED = [
   'index.html',
   'index.js',
   'reading.js',
+  'privacy/index.html',
   'styles.css',
   'avatar.png',
   'fonts/InterVariable.woff2',

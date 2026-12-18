@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="How johnyagiz.dev counts visits: on its own server, with no cookies and nothing shared." />
+    <title>How visits are counted · John Yagiz</title>
+    <link rel="preload" href="../fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../styles.tokyo.css" />
+    <link rel="stylesheet" href="../styles.tokyo-mix.css" />
+    <style>
+      /* The small privacy page (17 Dec 2026, John: "ok add to a 'small' page"): the site's own look, one column. */
+      .privacy { max-width: 720px; }
+      .privacy .back { display: inline-block; margin: 40px 0 0; font-size: 0.9rem; }
+      .privacy .section { padding-top: 40px; }
+      .privacy .lede { color: var(--text-dim); font-size: 1.05rem; line-height: 1.65; margin: -12px 0 28px; }
+      .privacy .card { padding: 26px 28px; margin-bottom: 18px; }
+      .privacy h2 { font-size: 1.12rem; font-weight: 700; margin: 0 0 10px; }
+      .privacy p, .privacy li { color: var(--text-dim); line-height: 1.65; font-size: 0.96rem; }
+      .privacy p { margin: 0 0 12px; }
+      .privacy p:last-child, .privacy ul:last-child { margin-bottom: 0; }
+      .privacy ul { margin: 0 0 12px; padding-left: 20px; }
+      .privacy li + li { margin-top: 4px; }
+      .privacy strong { color: var(--text); font-weight: 600; }
+      .privacy code { font: 0.88em ui-monospace, "SF Mono", Menlo, monospace; color: #c3c7de; white-space: nowrap; }
+      .privacy .updated { color: var(--text-faint); font-size: 0.85rem; margin-top: 28px; }
+      @media (max-width: 560px) { .privacy .card { padding: 20px; } }
+    </style>
+  </head>
+  <body>
+    <main class="page privacy">
+      <a class="inline-link back" href="/">← johnyagiz.dev</a>
+      <section class="section">
+        <p class="section-eyebrow">Privacy</p>
+        <h1 class="section-title">How visits are counted</h1>
+        <p class="lede">This site counts visits on its own server. No cookies, nothing stored on your device, no ads or trackers, and nothing is sent to another company.</p>
+
+        <div class="card">
+          <h2>What the server writes down</h2>
+          <p>Like every web server, this one logs each request: your internet (IP) address, the time, the page or file asked for, the site that linked you here, and your browser’s description of itself (for example, Safari on an iPhone).</p>
+          <ul>
+            <li>This site’s log is kept. After 6 months, the end of each address is removed (<code>203.0.113.45</code> becomes <code>203.0.113.0</code>).</li>
+            <li>The server’s general log is deleted after 14 days.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>What the reading counter adds</h2>
+          <p>When you leave the page, a small script sends this server one short summary:</p>
+          <ul>
+            <li>where you came from: the site that linked you, or a tag in the link (like <code>?from=linkedin</code>)</li>
+            <li>phone, tablet or computer</li>
+            <li>how long the page was open, and how long each section was on screen</li>
+            <li>how far down you scrolled, and which links you clicked</li>
+          </ul>
+          <p>No names, nothing you type, no mouse movements. The summary carries a random number made up for that one visit, so it counts once; nothing is kept on your device.</p>
+          <p><strong>If your browser asks sites not to track you</strong> (Global Privacy Control or Do Not Track), the script sends nothing. The server still logs the page request, as every web server does.</p>
+        </div>
+
+        <div class="card">
+          <h2>Who sees it</h2>
+          <p>Only me. Once a day the numbers go into a private, password-protected page: totals, the latest visits (when, where from, country, device) and the server’s request counts, with addresses shortened. My own visits are left out. I don’t sell or share any of it.</p>
+          <p>The country comes from your address, looked up on this server in a downloaded list (<a class="inline-link" href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a>); your address isn’t sent anywhere to look it up.</p>
+        </div>
+
+        <p class="lede">Questions? Message me on <a class="inline-link" href="https://www.linkedin.com/in/real-yagiz/" rel="noopener">LinkedIn</a>.</p>
+        <p class="updated">Last updated 17 December 2026.</p>
+      </section>
+    </main>
+  </body>
+</html>
