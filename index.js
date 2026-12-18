@@ -106,24 +106,77 @@ const EXPERIENCE = [
   },
 ];
 
+// The project cards ("Proof" cards; John, 17 Dec 2026, picked from three on a localhost test card). Each: a picture
+// (a shot of the live site in img/projects/, made by tools/shoot-project-pictures.mjs, or a code or ASCII picture), a
+// line, stack words, up to three numbers anyone can check (the live sites, the public repos, npm; checked 17 Dec 2026),
+// and links. A live app whose code isn't public has no `repo`.
+const GOBLIN = String.raw`                         .--------.
+                        / $  $  $  \
+  ___            ___   |  $ LOOT $  |
+  \  '-.______.-'  /    \  $  $  $ /
+   '-.  (o)  (o) .-'     '-.____.-'
+      \    <>    /   ______/
+       \  \/\/\ /___/
+        '------'
+        /|    |\
+       d |    | b
+        _|    |_          $   $   $`;
 const PROJECTS = [
-  // Live apps whose code isn't public: the card links the site only (no `repo`, so no GitHub link),
-  // with a `cta` button to it. `desc` as a list = one paragraph each; `credit` = a line under it.
-  { name: 'FieldRun', desc: ['Site photos, done right.', 'Your crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.'], lang: 'TypeScript', langClass: 'ts', url: 'https://fieldrun.app/', cta: 'Visit fieldrun.app' },
-  // Image Slicer: was a wider "Featured build" card above the grid; now one card like the rest (John, 17 Dec 2026).
   {
-    name: 'Image Slicer',
-    desc: ['Upload an image, slice it into a clean grid, and export every piece \u2014 chop chop.', 'A tier-based image-slicing web app (Laravel + Vue) with plan-gated features and a background slicing pipeline.'],
-    credit: { before: 'Built with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
-    lang: 'TypeScript', langClass: 'ts', url: 'https://imageslicer.com', cta: 'Visit imageslicer.com',
+    name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: 'img/projects/fieldrun.jpg',
+    badges: [['Live', 'live'], ['Private code']],
+    line: 'Site photos, done right: the crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.',
+    stack: ['TypeScript'],
+    proof: [['14 days', 'free trial'], ['1 price', 'for the whole crew'], ['14 months', 'photos kept']],
   },
-  { name: 'warp-gate', desc: 'Rapidly deploy modern web apps. Just insert token here.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/warp-gate' },
-  { name: 'Respawn', desc: 'Build it. Break it. Respawn. Shape it.', lang: 'JavaScript', langClass: 'js', url: 'https://github.com/kwehhh/Respawn' },
-  { name: 'treasure-goblin', desc: 'Plenty of utilities to last days or even weeks!', lang: 'TypeScript', langClass: 'ts', url: 'https://github.com/kwehhh/treasure-goblin' },
-  // `url` is where the card itself goes. `repo` (optional) adds a
-  // Website + GitHub link row; the card click still goes to `url`.
-  { name: 'nurvus-design-system', desc: 'The NURVUS Design System.', lang: 'JavaScript', langClass: 'js', url: 'https://design.nurvus.ai/', repo: 'https://github.com/kwehhh/nurvus-design-system' },
-  { name: 'css-animation-factory', desc: 'A playground of reusable CSS animations.', lang: 'JavaScript', langClass: 'js', url: 'https://animated.nurvus.ai/', repo: 'https://github.com/kwehhh/css-animation-factory' },
+  {
+    name: 'Image Slicer', url: 'https://imageslicer.com', site: 'imageslicer.com', pic: 'img/projects/imageslicer.jpg',
+    badges: [['Live', 'live'], ['Free + Pro']],
+    line: 'Upload an image, slice it into a clean grid, and export every piece \u2014 chop chop.',
+    credit: { before: 'Built together with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
+    stack: ['Laravel', 'Vue', 'TypeScript'],
+    proof: [['v3.1', 'live now'], ['3', 'plans'], ['2', 'builders']],
+  },
+  {
+    name: 'NURVUS Design System', url: 'https://design.nurvus.ai/', site: 'design.nurvus.ai', pic: 'img/projects/nurvus.jpg',
+    repo: 'https://github.com/kwehhh/nurvus-design-system', npm: 'https://www.npmjs.com/package/@nurvus/ui',
+    badges: [['Live', 'live'], ['npm']],
+    line: 'A React component library with plain-DOM twins, nine themes, and its own docs site.',
+    stack: ['TypeScript', 'React', 'SCSS'],
+    proof: [['54', 'components'], ['9', 'themes'], ['85', 'releases on npm']],
+  },
+  {
+    name: 'CSS Animation Factory', url: 'https://animated.nurvus.ai/', site: 'animated.nurvus.ai', pic: 'img/projects/animated.jpg',
+    repo: 'https://github.com/kwehhh/css-animation-factory',
+    badges: [['Live', 'live']],
+    line: 'A playground for CSS animations: build one in layers on a keyframe timeline, then copy out its HTML and CSS.',
+    stack: ['React', 'JavaScript', 'CSS'],
+    proof: [['4', 'ready-made animations'], ['HTML + CSS', 'to copy out']],
+  },
+  {
+    name: 'Respawn', url: 'https://github.com/kwehhh/Respawn',
+    code: "import Spawn, { Mount }\n  from '@nurvus/respawn';\n\nconst el = Spawn(\n  'Your Respawn is ready.'\n);\nMount(document.body, el);",
+    badges: [['Runs this site']],
+    line: 'A fast, lightweight DOM runtime built around explicit creation and re-creation. This site is built with it.',
+    stack: ['JavaScript'],
+    proof: [['1', 'dependency']],
+  },
+  {
+    name: 'warp-gate', url: 'https://github.com/kwehhh/warp-gate',
+    code: '# launch a brand new full-stack app\n$ npm install\n$ npm run launch',
+    badges: [['2022']],
+    line: 'Rapidly deploy modern web apps. Just insert token here.',
+    stack: ['React', 'Express', 'TypeScript', 'Webpack', 'Sass'],
+    proof: [['9', 'tools packed in']],
+  },
+  {
+    name: 'treasure-goblin', url: 'https://github.com/kwehhh/treasure-goblin',
+    ascii: GOBLIN, asciiLabel: 'ASCII art: a goblin making off with a sack of loot',
+    badges: [['2022']],
+    line: 'Plenty of utilities to last days or even weeks!',
+    stack: ['TypeScript'],
+    proof: [['11', 'utilities'], ['Respawn', 'uses them']],
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -378,39 +431,41 @@ const buildProjects = () =>
       title('Things I\u2019ve been building'),
       Spawn({
         className: 'projects',
-        // The card is a <div>, not an <a>, so it can hold its own links
-        // (links can't nest). The name's link stretches over the whole
-        // card (.project-link::after), so clicking anywhere still opens `url`.
-        children: PROJECTS.map((p, i) =>
-          Spawn({
-            className: `card project reveal d${i % 3}`,
+        children: PROJECTS.map((p, i) => {
+          const out = (href, text, cls = 'pcard-btn', label) => Spawn({ tag: 'a', className: cls, href, target: '_blank', rel: 'noopener', ...(label ? { 'aria-label': label } : {}), children: text });
+          const picture = p.pic
+            ? Spawn({ className: 'pcard-pic', children: Spawn({ tag: 'img', src: p.pic, alt: `${p.name}: its home page`, loading: 'lazy', width: 1000, height: 625 }) })
+            : p.ascii
+              ? Spawn({ className: 'pcard-pic pcard-ascii', role: 'img', 'aria-label': p.asciiLabel, children: Spawn({ tag: 'pre', 'aria-hidden': 'true', children: p.ascii }) })
+              : Spawn({ className: 'pcard-pic pcard-code', 'aria-hidden': 'true', children: Spawn({ tag: 'pre', children: p.code }) });
+          return Spawn({
+            tag: 'article', className: `card pcard reveal d${i % 3}`,
             children: [
-              Spawn({ className: 'project-top', children: [icon(ICON.folder, 'project-folder'), icon(ICON.ext, 'project-ext')] }),
+              picture,
               Spawn({
-                tag: 'h3', className: 'project-name',
-                children: Spawn({ tag: 'a', className: 'project-link', href: p.url, target: '_blank', rel: 'noopener', children: p.name }),
-              }),
-              // One paragraph per line of `desc`; the last grows, so the language sits at the bottom.
-              Spawn({ className: 'project-desc', children: [].concat(p.desc).map((line) => Spawn({ tag: 'p', children: line })) }),
-              p.credit && Spawn({
-                tag: 'p', className: 'project-credit',
-                children: [p.credit.before, Spawn({ tag: 'a', className: 'inline-link', href: p.credit.href, target: '_blank', rel: 'noopener', children: p.credit.name }), p.credit.after],
-              }),
-              p.cta && Spawn({
-                className: 'project-actions',
-                children: Spawn({ tag: 'a', className: 'btn btn-primary project-cta', href: p.url, target: '_blank', rel: 'noopener', children: [icon(ICON.ext), p.cta] }),
-              }),
-              p.repo && Spawn({
-                className: 'project-links',
+                className: 'pcard-body',
                 children: [
-                  Spawn({ tag: 'a', className: 'project-chip', href: p.url, target: '_blank', rel: 'noopener', 'aria-label': `${p.name} website`, children: [icon(ICON.globe), 'Website'] }),
-                  Spawn({ tag: 'a', className: 'project-chip', href: p.repo, target: '_blank', rel: 'noopener', 'aria-label': `${p.name} on GitHub`, children: [icon(ICON.github), 'GitHub'] }),
-                ],
+                  Spawn({ className: 'pcard-head', children: [
+                    Spawn({ tag: 'h3', className: 'pcard-name', children: out(p.url, p.name, '') }),
+                    Spawn({ className: 'pcard-badges', children: p.badges.map(([t, k]) => Spawn({ tag: 'span', className: `pcard-badge${k ? ` ${k}` : ''}`, children: t })) }),
+                  ] }),
+                  Spawn({ tag: 'p', className: 'pcard-line', children: p.line }),
+                  p.credit && Spawn({ tag: 'p', className: 'pcard-credit', children: [p.credit.before, out(p.credit.href, p.credit.name, 'inline-link'), p.credit.after] }),
+                  Spawn({ tag: 'ul', className: 'pcard-stack', 'aria-label': 'Built with', children: p.stack.map((s) => Spawn({ tag: 'li', children: s })) }),
+                  p.proof && Spawn({ tag: 'dl', className: 'pcard-proof', children: p.proof.map(([n, l]) => Spawn({ children: [Spawn({ tag: 'dt', children: n }), Spawn({ tag: 'dd', children: l })] })) }),
+                  Spawn({
+                    className: 'pcard-links',
+                    children: [
+                      p.site ? out(p.url, `\u2197 ${p.site}`, 'pcard-btn primary') : out(p.url, 'GitHub', 'pcard-btn primary', `${p.name} on GitHub`),
+                      p.site && p.repo && out(p.repo, 'GitHub', 'pcard-btn', `${p.name} on GitHub`),
+                      p.npm && out(p.npm, 'npm', 'pcard-btn', `${p.name} on npm`),
+                    ].filter(Boolean),
+                  }),
+                ].filter(Boolean),
               }),
-              Spawn({ className: 'project-lang', children: [Spawn({ className: `lang-dot ${p.langClass}` }), p.lang] }),
-            ].filter(Boolean),
-          }),
-        ),
+            ],
+          });
+        }),
       }),
     ],
   });
@@ -446,8 +501,8 @@ const buildFooter = () =>
           }),
           Spawn({
             tag: 'span', className: 'footer-privacy',
-            // The whole story is on /privacy/ (17 Dec 2026, John: "ok looks good" to the short line + a small page).
-            children: ['No cookies · ', Spawn({ tag: 'a', className: 'inline-link', href: '/privacy/', children: 'How visits are counted' })],
+            // One word, the page says the rest (John, 17 Dec 2026: "what about just Privacy? ... that would be way more clean").
+            children: Spawn({ tag: 'a', className: 'inline-link', href: '/privacy/', children: 'Privacy' }),
           }),
         ],
       }),
