@@ -132,6 +132,14 @@ const PROJECTS = [
     proof: [['14 days', 'free trial'], ['1 price', 'for the whole crew'], ['14 months', 'photos kept']],
   },
   {
+    // John, 19 Dec 2026: "Add WordMe.sh as well to the list". Words from wordme.sh's own front page; its code is private.
+    name: 'WordMe.sh', url: 'https://wordme.sh/', site: 'wordme.sh', pic: 'img/projects/wordme.jpg',
+    badges: [['Live', 'live'], ['Private code']],
+    line: 'Your words have a place: notes, lists and pictures in one spot. It works without a connection and syncs between your devices on its own.',
+    stack: ['React', 'TypeScript', 'NURVUS'],
+    proof: [['100 MB', 'free, no card'], ['Offline', 'syncs when back'], ['Invite only', 'for now']],
+  },
+  {
     name: 'Image Slicer', url: 'https://imageslicer.com', site: 'imageslicer.com', pic: 'img/projects/imageslicer.jpg',
     badges: [['Live', 'live'], ['Free + Pro']],
     line: 'Upload an image, slice it into a clean grid, and export every piece \u2014 chop chop.',

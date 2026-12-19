@@ -17,6 +17,7 @@ import path from 'path';
 
 const SITES = [
   ['fieldrun', 'https://fieldrun.app/'],
+  ['wordme', 'https://wordme.sh/'],
   ['imageslicer', 'https://imageslicer.com/'],
   ['nurvus', 'https://design.nurvus.ai/'],
   ['animated', 'https://animated.nurvus.ai/'],

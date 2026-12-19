@@ -12,6 +12,7 @@ const REQUIRED = [
   'reading.js',
   'privacy/index.html',
   'img/projects/fieldrun.jpg',
+  'img/projects/wordme.jpg',
   'img/projects/imageslicer.jpg',
   'img/projects/nurvus.jpg',
   'img/projects/animated.jpg',
