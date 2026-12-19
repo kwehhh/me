@@ -9,6 +9,13 @@ const ROOT = __dirname;
 const REQUIRED = [
   'index.html',
   'index.js',
+  'reading.js',
+  'privacy/index.html',
+  'img/projects/fieldrun.jpg',
+  'img/projects/wordme.jpg',
+  'img/projects/imageslicer.jpg',
+  'img/projects/nurvus.jpg',
+  'img/projects/animated.jpg',
   'styles.css',
   'avatar.png',
   'fonts/InterVariable.woff2',
