@@ -457,7 +457,11 @@ const buildProjects = () =>
                 children: [
                   Spawn({ className: 'pcard-head', children: [
                     Spawn({ tag: 'h3', className: 'pcard-name', children: out(p.url, p.name, '') }),
-                    Spawn({ className: 'pcard-badges', children: p.badges.map(([t, k]) => Spawn({ tag: 'span', className: `pcard-badge${k ? ` ${k}` : ''}`, children: t })) }),
+                    // The "npm" badge is the npm link (John, 19 Dec 2026, picked "B · Two at most": no npm button, so
+                    // no card's buttons wrap to a second row).
+                    Spawn({ className: 'pcard-badges', children: p.badges.map(([t, k]) => (t === 'npm' && p.npm
+                      ? out(p.npm, 'npm \u2197', 'pcard-badge link', `${p.name} on npm`)
+                      : Spawn({ tag: 'span', className: `pcard-badge${k ? ` ${k}` : ''}`, children: t }))) }),
                   ] }),
                   Spawn({ tag: 'p', className: 'pcard-line', children: p.line }),
                   p.credit && Spawn({ tag: 'p', className: 'pcard-credit', children: [p.credit.before, out(p.credit.href, p.credit.name, 'inline-link'), p.credit.after] }),
@@ -465,10 +469,11 @@ const buildProjects = () =>
                   p.proof && Spawn({ tag: 'dl', className: 'pcard-proof', children: p.proof.map(([n, l]) => Spawn({ children: [Spawn({ tag: 'dt', children: n }), Spawn({ tag: 'dd', children: l })] })) }),
                   Spawn({
                     className: 'pcard-links',
+                    // John, 19 Dec 2026: the blue button just says "↗ Launch" (the domain on the button is parked), and
+                    // GitHub is the same outline button at the right edge on every card, whether or not there is a site.
                     children: [
-                      p.site ? out(p.url, `\u2197 ${p.site}`, 'pcard-btn primary') : out(p.url, 'GitHub', 'pcard-btn primary', `${p.name} on GitHub`),
-                      p.site && p.repo && out(p.repo, 'GitHub', 'pcard-btn', `${p.name} on GitHub`),
-                      p.npm && out(p.npm, 'npm', 'pcard-btn', `${p.name} on npm`),
+                      p.site && out(p.url, '\u2197 Launch', 'pcard-btn primary', `Launch ${p.site}`),
+                      (p.repo || !p.site) && out(p.repo || p.url, 'GitHub', 'pcard-btn github', `${p.name} on GitHub`),
                     ].filter(Boolean),
                   }),
                 ].filter(Boolean),
