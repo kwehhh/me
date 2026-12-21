@@ -1,0 +1,1 @@
+const e="nvSpaceDown";export function linkSpaceDown(t,a){" "!==t.key||t.defaultPrevented||t.altKey||t.ctrlKey||t.metaKey||(t.preventDefault(),a.dataset[e]="")}export function linkSpaceUp(t,a){" "===t.key&&e in a.dataset&&(delete a.dataset[e],t.preventDefault(),a.click())}

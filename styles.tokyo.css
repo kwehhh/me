@@ -18,13 +18,10 @@ body {
     linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 78%) !important;
 }
 
-/* Electric section titles + a glow on the primary button. */
+/* Electric section titles. (The main button's glow is in styles.css, on the NURVUS Button.) */
 .section-title {
   background: linear-gradient(92deg, var(--nv-text) 0%, color-mix(in srgb, var(--nv-text) 50%, var(--nv-accent)) 60%, var(--nv-accent) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.btn-primary {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nv-accent) 50%, transparent), 0 8px 30px color-mix(in srgb, var(--nv-accent-fill) 35%, transparent);
 }
 /* Neon max-skill accents keep their pop against navy. */
 .skill-bar.max .fill, .radar-shape { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--nv-accent-fill) 50%, transparent)); }

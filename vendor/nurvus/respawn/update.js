@@ -1,0 +1,1 @@
+export function updatable(p,e){const{mountEl:r,...t}=e,n={props:t,el:null},o=p=>{n.props={...n.props,...p}},l=()=>{const e=p(n.props,o);return e.update=p=>{o(p);const e=n.el,r=l();return e&&e!==r&&e.replaceWith(r),r},n.el=e,e},u=l();return r&&r.appendChild(u),u}

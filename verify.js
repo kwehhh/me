@@ -17,12 +17,22 @@ const REQUIRED = [
   'img/projects/nurvus.jpg',
   'img/projects/animated.jpg',
   'styles.css',
-  'vendor/nurvus/themes/tokyo-neon.css',
+  'vendor/spawn.js',
+  'vendor/nurvus/VERSION',
   'avatar.png',
   'fonts/InterVariable.woff2',
   'node_modules/@nurvus/spawn/index.js',
   'node_modules/particleground/jquery.particleground.min.js',
 ];
+
+// NURVUS's pieces (vendor/nurvus/, written by nurvus-vendor): every file its VERSION lists must deploy. A missing script
+// is not a 404 on the server: nginx answers it with index.html (text/html), and the browser refuses that as a module,
+// so the page would draw nothing.
+const VERSION = path.join(ROOT, 'vendor/nurvus/VERSION');
+if (fs.existsSync(VERSION)) {
+  const lines = fs.readFileSync(VERSION, 'utf8').split('\n');
+  lines.slice(lines.indexOf('files:') + 1).filter(Boolean).forEach((f) => REQUIRED.push(`vendor/nurvus/${f}`));
+}
 
 const missing = REQUIRED.filter((rel) => !fs.existsSync(path.join(ROOT, rel)));
 

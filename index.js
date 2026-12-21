@@ -46,6 +46,9 @@
 //
 
 import Spawn from './vendor/spawn.js';
+// NURVUS's parts, as browser-ready pieces (vendor/nurvus/, written by nurvus-vendor; its VERSION says how). One address
+// for every import: the pieces' own note.
+import { Button } from '/vendor/nurvus/nurvus.js';
 
 /* ------------------------------------------------------------------ */
 /* Data                                                               */
@@ -215,6 +218,13 @@ const icon = (svg, cls = 'ico') => {
 const eyebrow = (text) => Spawn({ tag: 'p', className: 'section-eyebrow', children: text });
 const title = (text) => Spawn({ tag: 'h2', className: 'section-title reveal', children: text });
 
+// GitHub + LinkedIn (top of the page and "Get in touch"): NURVUS Buttons, large and round, as John approved them on the
+// localhost test (r4, 20 Dec 2026). The brand marks are the site's own SVGs: NURVUS has no brand icons.
+const linkButtons = () => [
+  Button({ href: LINKS.github, target: '_blank', rel: 'noopener', size: 'large', shape: 'round', type: 'primary', children: [icon(ICON.github, 'brand-ico'), 'GitHub'] }),
+  Button({ href: LINKS.linkedin, target: '_blank', rel: 'noopener', size: 'large', shape: 'round', type: 'secondary', children: [icon(ICON.linkedin, 'brand-ico'), 'LinkedIn'] }),
+];
+
 const tagCloud = (tags) =>
   Spawn({
     className: 'tag-cloud',
@@ -295,13 +305,7 @@ const buildHero = () =>
         children: 'I build accessible-first, pixel-perfect interfaces where thoughtful design meets clean, scalable code \u2014 driven by a passion for delightful, memorable user experiences.',
       }),
       Spawn({ tag: 'p', className: 'hero-meta reveal d2', children: 'Seattle, WA · 10+ years crafting UI' }),
-      Spawn({
-        className: 'hero-actions reveal d3',
-        children: [
-          Spawn({ tag: 'a', className: 'btn btn-primary', href: LINKS.github, target: '_blank', rel: 'noopener', children: [icon(ICON.github), 'GitHub'] }),
-          Spawn({ tag: 'a', className: 'btn', href: LINKS.linkedin, target: '_blank', rel: 'noopener', children: [icon(ICON.linkedin), 'LinkedIn'] }),
-        ],
-      }),
+      Spawn({ className: 'hero-actions reveal d3', children: linkButtons() }),
       Spawn({ tag: 'p', className: 'scroll-cue', children: 'scroll to explore' }),
     ],
   });
@@ -442,7 +446,9 @@ const buildProjects = () =>
       Spawn({
         className: 'projects',
         children: PROJECTS.map((p, i) => {
-          const out = (href, text, cls = 'pcard-btn', label) => Spawn({ tag: 'a', className: cls, href, target: '_blank', rel: 'noopener', ...(label ? { 'aria-label': label } : {}), children: text });
+          const out = (href, text, cls, label) => Spawn({ tag: 'a', className: cls, href, target: '_blank', rel: 'noopener', ...(label ? { 'aria-label': label } : {}), children: text });
+          // "↗ Launch" and GitHub: NURVUS Buttons, small and round (r4); GitHub is the quiet one.
+          const button = (href, text, type, label, className) => Button({ href, target: '_blank', rel: 'noopener', size: 'small', shape: 'round', type, 'aria-label': label, className, children: text });
           const picture = p.pic
             ? Spawn({ className: 'pcard-pic', children: Spawn({ tag: 'img', src: p.pic, alt: `${p.name}: its home page`, loading: 'lazy', width: 1000, height: 625 }) })
             : p.ascii
@@ -470,10 +476,10 @@ const buildProjects = () =>
                   Spawn({
                     className: 'pcard-links',
                     // John, 19 Dec 2026: the blue button just says "↗ Launch" (the domain on the button is parked), and
-                    // GitHub is the same outline button at the right edge on every card, whether or not there is a site.
+                    // GitHub is the same quiet button at the right edge on every card, whether or not there is a site.
                     children: [
-                      p.site && out(p.url, '\u2197 Launch', 'pcard-btn primary', `Launch ${p.site}`),
-                      (p.repo || !p.site) && out(p.repo || p.url, 'GitHub', 'pcard-btn github', `${p.name} on GitHub`),
+                      p.site && button(p.url, '\u2197 Launch', 'primary', `Launch ${p.site}`),
+                      (p.repo || !p.site) && button(p.repo || p.url, 'GitHub', 'secondary', `${p.name} on GitHub`, 'pcard-github'),
                     ].filter(Boolean),
                   }),
                 ].filter(Boolean),
@@ -492,13 +498,7 @@ const buildFooter = () =>
       eyebrow('Get in touch'),
       Spawn({ tag: 'h2', children: 'Let\u2019s build something delightful' }),
       Spawn({ tag: 'p', children: ['Recruiting or collaborating? Use ', Spawn({ tag: 'span', className: 'hashtag', children: '#itsforreal' }), ' in the subject line to grab my attention \u2014 I\u2019d love to hear what you\u2019re working on.'] }),
-      Spawn({
-        className: 'footer-actions',
-        children: [
-          Spawn({ tag: 'a', className: 'btn btn-primary', href: LINKS.github, target: '_blank', rel: 'noopener', children: [icon(ICON.github), 'GitHub'] }),
-          Spawn({ tag: 'a', className: 'btn', href: LINKS.linkedin, target: '_blank', rel: 'noopener', children: [icon(ICON.linkedin), 'LinkedIn'] }),
-        ],
-      }),
+      Spawn({ className: 'footer-actions', children: linkButtons() }),
       Spawn({ tag: 'br' }),
       Spawn({
         tag: 'p', className: 'footer-note',
