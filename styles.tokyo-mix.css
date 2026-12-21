@@ -53,12 +53,11 @@
 /* Footer: put "Crafted with…" on its own line with a bit of breathing room. */
 .footer-craft { display: block; margin-top: 12px; }
 /* Footer: how visits are counted, one quiet line under it. */
-.footer-privacy { display: block; margin: 10px auto 0; max-width: 460px; line-height: 1.5; }
+.footer-privacy { display: block; margin: 12px auto 0; max-width: 460px; line-height: 1.5; }
 
 /* Greeting on its own line at the top of the about card. */
 .about-greeting {
   font-size: 1.12rem;
   font-weight: 650;
-  margin-bottom: 2px;
 }
 

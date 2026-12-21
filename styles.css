@@ -67,6 +67,9 @@ body {
 }
 
 /* ---------- Section scaffolding ---------- */
+/* Spacing: NURVUS steps (0 4 8 12 16 24 32 48 64), plain px (John's answers 21 Dec 2026: 2A 3A 4A 5A 6B 8A + the settled
+   list). Not yet: the gaps between sections, the hero's top and the page end (84 + 8, 96, 90, 96) wait for John's
+   question 1. */
 .section { padding: 84px 0 8px; }
 .section-eyebrow {
   font-family: var(--font-body);
@@ -75,13 +78,13 @@ body {
   text-transform: uppercase;
   font-size: 0.72rem;
   color: var(--accent);
-  margin: 0 0 10px;
+  margin: 0 0 12px;
 }
 .section-title {
   font-family: var(--font-body);
   font-weight: 800;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   line-height: 1.1;
 }
 
@@ -119,7 +122,7 @@ body {
   object-fit: cover;
   border: 3px solid var(--border-bright);
   box-shadow: var(--shadow), 0 0 0 8px color-mix(in srgb, var(--nv-accent) 12%, transparent);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   background: var(--card);
 }
 .hero-name {
@@ -137,7 +140,7 @@ body {
   /* Today's purple (John, r2: "this text is better as the current purple"), a hair lighter so it passes 4.5:1
      on every screen (John's 5B, 20 Dec 2026): #7170F8 = Tokyo Neon's chart-1 with 11% of its accent. */
   color: color-mix(in srgb, var(--nv-chart-1) 89%, var(--nv-accent));
-  margin: 0 0 20px;
+  margin: 0 0 24px;
 }
 .hero-pitch {
   max-width: 620px;
@@ -149,7 +152,7 @@ body {
 .hero-meta {
   font-size: 0.92rem;
   color: var(--text-faint);
-  margin: 0 0 30px;
+  margin: 0 0 32px;
 }
 .hero-actions {
   display: flex;
@@ -172,7 +175,7 @@ body {
 
 /* scroll cue */
 .scroll-cue {
-  margin-top: 44px;
+  margin: 48px 0 12px;
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -195,19 +198,23 @@ body {
 .about-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: 22px;
+  gap: 24px;
   align-items: stretch;
 }
+/* 32 on every side and the paragraphs 16 apart (John's 6B; the browser's own 1em paragraph margins used to add 17
+   at the top and bottom). */
 .about-text {
-  padding: 30px 32px;
+  padding: 32px;
   font-size: 1.08rem;
   line-height: 1.75;
   color: var(--text-dim);
 }
+.about-text p { margin: 0; }
+.about-text p + p { margin-top: 16px; }
 .about-text strong { color: var(--text); font-weight: 600; }
 .about-wave { font-size: 1.5rem; }
 .about-aside {
-  padding: 28px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -215,7 +222,7 @@ body {
 }
 .fact { display: flex; gap: 12px; align-items: flex-start; }
 .fact .dot {
-  margin-top: 7px;
+  margin-top: 8px;
   flex: 0 0 auto;
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--accent);
@@ -228,10 +235,10 @@ body {
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  gap: 24px;
 }
 .stat {
-  padding: 26px 18px;
+  padding: 24px 16px;
   text-align: center;
 }
 .stat-num {
@@ -243,7 +250,7 @@ body {
 }
 .stat-num .suffix { color: var(--accent); }
 .stat-label {
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 0.85rem;
   color: var(--text-dim);
   letter-spacing: 0.02em;
@@ -253,7 +260,7 @@ body {
 .skills-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  gap: 24px;
   align-items: center;
 }
 /* The radar is NURVUS RadarChart (index.js; r4), as wide as the card lets it be: NURVUS draws its rings, shape, dots,
@@ -263,14 +270,14 @@ body {
 
 /* The bars are NURVUS Progress (index.js; r4): NURVUS draws the track, the fills, the numbers and the slide. The glow
    under the top one is the site's own (John's 3B). */
-.skill-bars { display: flex; flex-direction: column; gap: 16px; padding: 28px 30px; }
+.skill-bars { display: flex; flex-direction: column; gap: 16px; padding: 32px; }
 .skill-bars .nurvus.progress[data-highlight] .bar { box-shadow: 0 0 8px color-mix(in srgb, var(--nv-accent-fill) 50%, transparent); }
 
 /* The tech words under them: NURVUS Tag, large (r4), 8 apart. */
 .skill-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
 
 /* A career card's words (the site's own). */
-.tag-cloud { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
 .xp-tag {
   font-size: 0.8rem;
   padding: 6px 13px;
@@ -281,19 +288,18 @@ body {
 }
 
 /* ---------- Experience timeline ---------- */
-.timeline { display: flex; flex-direction: column; gap: 18px; }
+.timeline { display: flex; flex-direction: column; gap: 24px; }
 .xp {
-  padding: 24px 26px;
+  padding: 24px;
   display: grid;
   grid-template-columns: 170px 1fr;
-  gap: 20px;
+  gap: 24px;
 }
 .xp-when { color: var(--text-faint); font-size: 0.85rem; font-family: var(--font-body); font-weight: 600; }
 .xp-when .where { display: block; color: var(--text-faint); font-weight: 400; margin-top: 4px; }
 .xp-role { font-family: var(--font-body); font-weight: 700; font-size: 1.12rem; margin: 0 0 4px; }
 .xp-co { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
 .xp-desc { color: var(--text-dim); line-height: 1.6; font-size: 0.96rem; margin: 12px 0 0; }
-.xp .tag-cloud { margin-top: 14px; }
 
 /* ---------- Projects ---------- */
 /* "Proof" cards (John, 17 Dec 2026, picked from three on a localhost test card: "I like this one the BEST"): a picture,
@@ -318,7 +324,7 @@ body {
 .pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: var(--nv-bg); overflow: hidden; }
 .pcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--nv-text-muted); white-space: pre; overflow: hidden; }
-.pcard-code { display: flex; align-items: center; padding: 0 22px; }
+.pcard-code { display: flex; align-items: center; padding: 0 24px; }
 .pcard-ascii { display: flex; align-items: center; justify-content: center; }
 .pcard-ascii pre { font-size: 11.5px; line-height: 1.25; color: var(--nv-accent); }
 .pcard-body { grid-row: 2 / span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 24px; }
@@ -358,12 +364,17 @@ body {
   font-family: var(--font-body);
   font-weight: 800;
   font-size: clamp(1.8rem, 5vw, 2.8rem);
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
-.footer p { color: var(--text-dim); max-width: 480px; margin: 0 auto 26px; line-height: 1.6; }
+/* .footer p reaches the eyebrow and the © lines too, so each says its own space: the eyebrow's 12 (every eyebrow's), the
+   line → buttons 24, buttons → © 24 (John's 5A; it was a <br>'s 20, and .footer-note's 54 never applied). */
+.footer p { color: var(--text-dim); max-width: 480px; margin: 0 auto; line-height: 1.6; }
+.footer .section-eyebrow { margin-bottom: 12px; }
+.footer h2 + p { margin-bottom: 24px; }
 .hashtag { color: var(--accent); font-weight: 700; }
 .footer-actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
-.footer-note { margin-top: 54px; font-size: 0.8rem; color: var(--text-faint); }
+.footer-note { font-size: 0.8rem; color: var(--text-faint); }
+.footer .footer-note { margin-top: 24px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
@@ -375,4 +386,6 @@ body {
   .stats, .projects { grid-template-columns: 1fr; }
   .xp { grid-template-columns: 1fr; gap: 8px; }
   .hero-avatar { width: 132px; height: 132px; }
+  /* NURVUS's phone frame (John's 8A). */
+  .page { padding-left: 16px; padding-right: 16px; }
 }

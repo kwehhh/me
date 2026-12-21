@@ -449,7 +449,6 @@ const buildFooter = () =>
       Spawn({ tag: 'h2', children: 'Let\u2019s build something delightful' }),
       Spawn({ tag: 'p', children: ['Recruiting or collaborating? Use ', Spawn({ tag: 'span', className: 'hashtag', children: '#itsforreal' }), ' in the subject line to grab my attention \u2014 I\u2019d love to hear what you\u2019re working on.'] }),
       Spawn({ className: 'footer-actions', children: linkButtons() }),
-      Spawn({ tag: 'br' }),
       Spawn({
         tag: 'p', className: 'footer-note',
         children: [

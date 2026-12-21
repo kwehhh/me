@@ -13,20 +13,22 @@
     <style>
       /* The small privacy page (17 Dec 2026, John: "ok add to a 'small' page"): the site's own look, one column. */
       .privacy { max-width: 720px; }
-      .privacy .back { display: inline-block; margin: 40px 0 0; font-size: 0.9rem; }
-      .privacy .section { padding-top: 40px; }
-      .privacy .lede { color: var(--text-dim); font-size: 1.05rem; line-height: 1.65; margin: -12px 0 28px; }
-      .privacy .card { padding: 26px 28px; margin-bottom: 18px; }
-      .privacy h2 { font-size: 1.12rem; font-weight: 700; margin: 0 0 10px; }
+      .privacy .back { display: inline-block; margin: 32px 0 0; font-size: 0.9rem; }
+      .privacy .section { padding-top: 32px; }
+      .privacy .lede { color: var(--text-dim); font-size: 1.05rem; line-height: 1.65; margin: -12px 0 24px; }
+      /* The -12 is for the first line (under the title); "Questions?" sits a card gap under the last card. */
+      .privacy .card + .lede { margin-top: 0; }
+      .privacy .card { padding: 24px; margin-bottom: 16px; }
+      .privacy h2 { font-size: 1.12rem; font-weight: 700; margin: 0 0 8px; }
       .privacy p, .privacy li { color: var(--text-dim); line-height: 1.65; font-size: 0.96rem; }
       .privacy p { margin: 0 0 12px; }
       .privacy p:last-child, .privacy ul:last-child { margin-bottom: 0; }
-      .privacy ul { margin: 0 0 12px; padding-left: 20px; }
+      .privacy ul { margin: 0 0 12px; padding-left: 24px; }
       .privacy li + li { margin-top: 4px; }
       .privacy strong { color: var(--text); font-weight: 600; }
       .privacy code { font: 0.88em ui-monospace, "SF Mono", Menlo, monospace; color: var(--nv-text-muted); white-space: nowrap; }
-      .privacy .updated { color: var(--text-faint); font-size: 0.85rem; margin-top: 28px; }
-      @media (max-width: 560px) { .privacy .card { padding: 20px; } }
+      .privacy .updated { color: var(--text-faint); font-size: 0.85rem; margin-top: 24px; }
+      @media (max-width: 560px) { .privacy .card { padding: 16px; } }
     </style>
   </head>
   <body>
