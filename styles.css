@@ -11,19 +11,24 @@
   src: url('fonts/InterVariable.woff2') format('woff2');
 }
 
+/* Colours: NURVUS Tokyo Neon roles (vendor/nurvus/themes/tokyo-neon.css, keyed on <html data-theme="tokyo-neon">).
+   The site keeps its own names so its rules read as before; each points at a role. These were the 1 Aug "Tokyo Night"
+   copies in styles.tokyo.css until 20 Dec 2026 (John picked Tokyo Neon on the localhost test, r2: "neon2" + Middle). */
 :root {
-  --bg-from: #a4508b;
-  --bg-to: #5f0a87;
-  --accent: #5cbdaa;
-  --accent-soft: #43a390;
-  --accent-warm: #ffd166;
-  --text: #f6f1fb;
-  --text-dim: rgba(246, 241, 251, 0.72);
-  --text-faint: rgba(246, 241, 251, 0.5);
-  --card: rgba(28, 12, 43, 0.45);
-  --card-strong: rgba(28, 12, 43, 0.66);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-bright: rgba(255, 255, 255, 0.22);
+  --bg-from: var(--nv-bg);
+  --bg-to: var(--nv-bg-alt);
+  --accent: var(--nv-accent);
+  --accent-soft: var(--nv-accent-fill);
+  --accent-warm: var(--nv-warning);
+  --text: var(--nv-text);
+  --text-dim: var(--nv-text-muted);
+  --text-faint: var(--nv-text-subtle);
+  --card: var(--nv-surface);
+  --card-strong: var(--nv-surface);
+  --border: var(--nv-border);
+  --border-bright: color-mix(in srgb, var(--nv-accent) 42%, transparent);
+  /* Chart lines and dots (radar): halfway between white (the site before) and Tokyo Neon's text, John's "Middle". */
+  --chart-ink: color-mix(in srgb, var(--nv-text) 50%, #fff);
   --shadow: 0 24px 60px rgba(20, 4, 40, 0.45);
   --radius: 18px;
   --maxw: 1080px;
@@ -116,7 +121,7 @@ body {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--border-bright);
-  box-shadow: var(--shadow), 0 0 0 8px rgba(92, 189, 170, 0.12);
+  box-shadow: var(--shadow), 0 0 0 8px color-mix(in srgb, var(--nv-accent) 12%, transparent);
   margin-bottom: 28px;
   background: var(--card);
 }
@@ -132,7 +137,9 @@ body {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: clamp(1rem, 2.4vw, 1.35rem);
-  color: var(--accent);
+  /* Today's purple (John, r2: "this text is better as the current purple"), a hair lighter so it passes 4.5:1
+     on every screen (John's 5B, 20 Dec 2026): #7170F8 = Tokyo Neon's chart-1 with 11% of its accent. */
+  color: color-mix(in srgb, var(--nv-chart-1) 89%, var(--nv-accent));
   margin: 0 0 20px;
 }
 .hero-pitch {
@@ -167,23 +174,26 @@ body {
   border-radius: 999px;
   border: 1.5px solid var(--border-bright);
   color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--nv-text) 4%, transparent);
   cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .btn:hover {
   transform: translateY(-2px);
-  background: #fff;
-  color: #5f0a87;
-  border-color: #fff;
+  background: var(--nv-text);
+  color: var(--nv-bg);
+  border-color: var(--nv-text);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
+/* Tokyo Neon, as John approved it on the test page (r2): the main button keeps .btn's faint fill and shows its purple
+   border and glow (styles.tokyo.css). A solid --nv-accent fill under white text would be 3:1. */
+/* Solid like the live site and like NURVUS's primary Button (step 2 swaps in the real one): white on the accent fill, 5.5:1. */
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #07241f;
+  background: var(--nv-accent-fill);
+  border-color: var(--nv-accent-fill);
+  color: var(--nv-on-accent);
 }
-.btn-primary:hover { background: #fff; color: #07241f; border-color: #fff; }
+.btn-primary:hover { background: var(--nv-text); color: var(--nv-bg); border-color: var(--nv-text); }
 .btn .ico { width: 18px; height: 18px; display: inline-block; }
 
 /* scroll cue */
@@ -255,7 +265,7 @@ body {
   font-weight: 800;
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1;
-  color: #fff;
+  color: var(--nv-on-accent);
 }
 .stat-num .suffix { color: var(--accent); }
 .stat-label {
@@ -279,11 +289,11 @@ body {
   justify-content: center;
 }
 .radar-card svg { width: 100%; height: auto; max-width: 500px; overflow: visible; }
-.radar-axis-line { stroke: rgba(255,255,255,0.16); stroke-width: 1; }
-.radar-grid-ring { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 1; }
+.radar-axis-line { stroke: color-mix(in srgb, var(--chart-ink) 16%, transparent); stroke-width: 1; }
+.radar-grid-ring { fill: none; stroke: color-mix(in srgb, var(--chart-ink) 12%, transparent); stroke-width: 1; }
 .radar-shape {
-  fill: rgba(92, 189, 170, 0.28);
-  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--nv-chart-area) 28%, transparent);
+  stroke: var(--nv-chart-1);
   stroke-width: 2.5;
   stroke-linejoin: round;
   /* animated via stroke-dash + scale */
@@ -294,7 +304,7 @@ body {
   transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
 }
 .in .radar-shape { transform: scale(1); opacity: 1; }
-.radar-dot { fill: #fff; }
+.radar-dot { fill: var(--chart-ink); }
 .radar-dot.max { fill: var(--accent-warm); r: 6; filter: drop-shadow(0 0 8px var(--accent-warm)); }
 .radar-label { fill: var(--text-dim); font-size: 11px; font-family: var(--font-body); }
 .radar-label.max { fill: var(--accent-warm); font-weight: 700; }
@@ -302,14 +312,14 @@ body {
 
 .skill-bars { display: flex; flex-direction: column; gap: 16px; padding: 28px 30px; }
 .skill-bar .row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 7px; }
-.skill-bar .row .pct { color: var(--accent); font-weight: 600; }
-.skill-bar .track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.skill-bar .row .pct { color: var(--nv-progress-highlight-from); font-weight: 600; }
+.skill-bar .track { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--nv-text) 10%, transparent); overflow: hidden; }
 .skill-bar .fill {
   height: 100%; border-radius: 999px; width: 0;
-  background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+  background: linear-gradient(90deg, var(--nv-progress-from), var(--nv-progress-to));
   transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.skill-bar.max .fill { background: linear-gradient(90deg, var(--accent), var(--accent-warm)); }
+.skill-bar.max .fill { background: linear-gradient(90deg, var(--nv-progress-highlight-from), var(--nv-progress-highlight-to)); }
 .skill-bar.max .row .pct { color: var(--accent-warm); }
 .in .skill-bar .fill { width: var(--w); }
 
@@ -318,7 +328,7 @@ body {
   font-size: 0.8rem;
   padding: 6px 13px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.07);
+  background: color-mix(in srgb, var(--nv-text) 7%, transparent);
   border: 1px solid var(--border);
   color: var(--text-dim);
 }
@@ -354,41 +364,41 @@ body {
    gap would also open between its tracks. */
 .pcard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; overflow: hidden; transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
 .pcard:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
-.pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: #131422; overflow: hidden; }
+.pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: var(--nv-bg); overflow: hidden; }
 .pcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #c3c7de; white-space: pre; overflow: hidden; }
+.pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--nv-text-muted); white-space: pre; overflow: hidden; }
 .pcard-code { display: flex; align-items: center; padding: 0 22px; }
 .pcard-ascii { display: flex; align-items: center; justify-content: center; }
-.pcard-ascii pre { font-size: 11.5px; line-height: 1.25; color: #8A89FA; }
+.pcard-ascii pre { font-size: 11.5px; line-height: 1.25; color: var(--nv-accent); }
 .pcard-body { grid-row: 2 / span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 24px; }
 .pcard-body > * { align-self: start; }
 .pcard-head { grid-row: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pcard-name { margin: 0; font-family: var(--font-body); font-size: 18px; line-height: 24px; font-weight: 700; }
 .pcard-name a { color: inherit; text-decoration: none; }
-.pcard-name a:hover { color: #8A89FA; }
+.pcard-name a:hover { color: var(--nv-accent); }
 .pcard-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .pcard-badge { font-size: 12px; line-height: 22px; font-weight: 600; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); }
-.pcard-badge.live { color: #9ece6a; border-color: #3f5a2c; }
+.pcard-badge.live { color: var(--nv-success); border-color: color-mix(in srgb, var(--nv-success) 35%, transparent); }
 .pcard-badge.link { text-decoration: none; border-color: var(--border-bright); position: relative; z-index: 1; }
-.pcard-badge.link:hover, .pcard-badge.link:focus-visible { color: var(--text); border-color: #8A89FA; }
+.pcard-badge.link:hover, .pcard-badge.link:focus-visible { color: var(--text); border-color: var(--nv-accent); }
 .pcard-line { grid-row: 2; margin: 8px 0 0; color: var(--text-dim); font-size: 15px; line-height: 24px; }
 /* 12px above it (John, 17 Dec 2026: "double the vertical space before that message"). */
-.pcard-credit { grid-row: 3; margin: 12px 0 0; color: #8f95b6; font-size: 14px; line-height: 20px; }
+.pcard-credit { grid-row: 3; margin: 12px 0 0; color: var(--nv-text-subtle); font-size: 14px; line-height: 20px; }
 .pcard-stack { grid-row: 4; display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; padding: 0; list-style: none; }
-.pcard-stack li { font: 600 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 4px 8px; border-radius: 6px; background: rgba(80, 79, 246, 0.12); color: #cfd3ff; }
+.pcard-stack li { font: 600 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--nv-accent-fill) 12%, transparent); color: var(--nv-text); }
 .pcard-proof { grid-row: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
 /* 12 down, 8 across: three tiles across a 280px column are 88 wide, and 12 at the sides broke "ready-made" in two. */
-.pcard-proof > div { background: rgba(19, 20, 34, 0.55); border: 1px solid #242942; border-radius: 8px; padding: 12px 8px; }
+.pcard-proof > div { background: color-mix(in srgb, var(--nv-bg) 55%, transparent); border: 1px solid var(--nv-border); border-radius: 8px; padding: 12px 8px; }
 .pcard-proof dt { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--text); }
-.pcard-proof dd { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: #8f95b6; }
+.pcard-proof dd { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--nv-text-subtle); }
 /* "↗ Launch" at the left edge, GitHub (always the outline button) at the right edge. Two at most, so they never wrap. */
 .pcard-links { grid-row: 6; display: flex; align-items: center; gap: 8px; padding-top: 24px; }
 .pcard-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; font-weight: 600; font-size: 14px; line-height: 20px; border-radius: 999px; border: 1px solid var(--border-bright); color: var(--text); text-decoration: none; }
-.pcard-btn:hover, .pcard-btn:focus-visible { border-color: #8A89FA; }
-.pcard-btn.primary { background: #504FF6; border-color: #504FF6; color: #fff; }
-.pcard-btn.primary:hover, .pcard-btn.primary:focus-visible { background: #6E6DF8; border-color: #8A89FA; }
+.pcard-btn:hover, .pcard-btn:focus-visible { border-color: var(--nv-accent); }
+.pcard-btn.primary { background: var(--nv-accent-fill); border-color: var(--nv-accent-fill); color: var(--nv-on-accent); }
+.pcard-btn.primary:hover, .pcard-btn.primary:focus-visible { background: var(--nv-accent); border-color: var(--nv-accent); }
 .pcard-btn.github { margin-left: auto; }
-.pcard a:focus-visible { outline: 2px solid #8A89FA; outline-offset: 2px; }
+.pcard a:focus-visible { outline: 2px solid var(--nv-accent); outline-offset: 2px; }
 
 /* ---------- Footer ---------- */
 .footer {

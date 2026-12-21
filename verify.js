@@ -17,6 +17,7 @@ const REQUIRED = [
   'img/projects/nurvus.jpg',
   'img/projects/animated.jpg',
   'styles.css',
+  'vendor/nurvus/themes/tokyo-neon.css',
   'avatar.png',
   'fonts/InterVariable.woff2',
   'node_modules/@nurvus/spawn/index.js',
