@@ -1,7 +1,9 @@
 name: Build & Deploy
 
-# The cv is built here (npm run build: Vite writes the site to dist/), checked (npm run verify), and dist/ is
-# rsynced to the server as `jcage` into the jcage-owned serve dir. No building on the box, no sudo.
+# The cv is built here (npm run build: Vite writes the site to dist/), checked (npm run verify: every file the
+# pages name is in dist/; npm run check: the pages open in Chromium and WebKit, desk and phone, with no errors),
+# and dist/ is rsynced to the server as `jcage` into the jcage-owned serve dir. No building on the box, no sudo.
+# If any check fails, the job stops before the upload and the live site stays as it was.
 on:
   push:
     branches: [ master ]
@@ -27,6 +29,14 @@ jobs:
 
       - name: Verify dist/
         run: npm run verify
+
+      # Not cached: Playwright's docs advise against it (restoring takes about as long as downloading, and
+      # the system libraries are installed either way).
+      - name: Install browsers for the checks
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Check the pages in real browsers
+        run: npm run check
 
       - name: Deploy to my.nurvus.ai (rsync as jcage)
         run: |
