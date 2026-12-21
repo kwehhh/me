@@ -60,14 +60,16 @@ body {
   z-index: 1;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 24px 96px;
+  /* The page ends 64 under its last line (John's 1B: 64 is hero and page-level whitespace). */
+  padding: 0 24px 64px;
 }
 
 /* ---------- Section scaffolding ---------- */
-/* Spacing: NURVUS steps (0 4 8 12 16 24 32 48 64), plain px (John's answers 21 Dec 2026: 2A 3A 4A 5A 6B 8A + the settled
-   list). Not yet: the gaps between sections, the hero's top and the page end (84 + 8, 96, 90, 96) wait for John's
-   question 1. */
-.section { padding: 84px 0 8px; }
+/* Spacing: NURVUS steps (0 4 8 12 16 24 32 48 64), plain px (John's answers 21 Dec 2026: 1B 2A 3A 4A 5A 6B 8A + the
+   settled list). 1B, tried on his phone ("OK spacing looks good on phone . lets commit to thes."): 48 between sections
+   (NURVUS's "large section break"), the hero → About and projects → "Get in touch" too; 64 at the hero's top and the
+   page's end. Each section's 48 is above it and nothing below, so every gap is exactly 48. */
+.section { padding: 48px 0 0; }
 .section-eyebrow {
   font-family: var(--font-mono);
   font-weight: 700;
@@ -115,7 +117,9 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 96px 0 48px;
+  /* 64 at the top (John's 1B). The hero is at least one screen tall and centres its block, so the top only shows in
+     full when the block is taller than the screen (small phones); otherwise it moves the block, not the page. */
+  padding: 64px 0 48px;
 }
 .hero-avatar {
   width: 168px;
@@ -369,9 +373,10 @@ body {
 .inline-link:hover { color: var(--nv-accent); border-bottom-color: var(--nv-accent); }
 
 /* ---------- Footer ---------- */
+/* 48 under the last project cards, like every gap between sections; nothing under "Privacy" but the page's 64. */
 .footer {
   text-align: center;
-  padding: 90px 0 12px;
+  padding: 48px 0 0;
 }
 .footer h2 {
   font-family: var(--font-body);
