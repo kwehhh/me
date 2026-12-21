@@ -42,7 +42,7 @@
 //  """"""""""""""""""""""
 //
 // Single-page About scroll, built with the @nurvus/spawn DOM helper.
-// No build step — serve over HTTP so the ES module imports resolve.
+// Vite bundles it for the site (npm run build, vite.config.mjs). As plain files it runs too: serve the repo root over HTTP.
 //
 
 import Spawn from './vendor/spawn.js';

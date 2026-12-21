@@ -10,8 +10,11 @@
   "scripts": {
     "precheck": "node ./precheck.js",
     "preinstall": "node ./precheck.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "verify": "node ./precheck.js && node ./verify.js",
-    "start": "python3 -m http.server 4173"
+    "start": "vite"
   },
   "repository": {
     "type": "git",
@@ -23,8 +26,8 @@
     "url": "https://github.com/UnfocusedDrive/cv/issues"
   },
   "homepage": "https://github.com/UnfocusedDrive/cv#readme",
-  "dependencies": {
-    "@nurvus/spawn": "git+https://github.com/UnfocusedDrive/Spawn.git#master",
-    "particleground": "git+https://github.com/UnfocusedDrive/particleground.git#master"
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.5"
   }
 }
