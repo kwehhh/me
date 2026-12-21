@@ -48,7 +48,7 @@
 import Spawn from './vendor/spawn.js';
 // NURVUS's parts, as browser-ready pieces (vendor/nurvus/, written by nurvus-vendor; its VERSION says how). One address
 // for every import: the pieces' own note.
-import { Button } from '/vendor/nurvus/nurvus.js';
+import { Button, Tag, Progress } from '/vendor/nurvus/nurvus.js';
 
 /* ------------------------------------------------------------------ */
 /* Data                                                               */
@@ -225,10 +225,11 @@ const linkButtons = () => [
   Button({ href: LINKS.linkedin, target: '_blank', rel: 'noopener', size: 'large', shape: 'round', type: 'secondary', children: [icon(ICON.linkedin, 'brand-ico'), 'LinkedIn'] }),
 ];
 
+// A career card's words: the site's own (r4 kept the career cards as they are). Not .tag: that is NURVUS Tag's class.
 const tagCloud = (tags) =>
   Spawn({
     className: 'tag-cloud',
-    children: tags.map((t) => Spawn({ tag: 'span', className: 'tag', children: t })),
+    children: tags.map((t) => Spawn({ tag: 'span', className: 'xp-tag', children: t })),
   });
 
 /* ------------------------------------------------------------------ */
@@ -388,24 +389,16 @@ const buildSkills = () =>
         className: 'skills-grid',
         children: [
           buildRadar(RADAR),
+          // The bars: NURVUS Progress (r4): the gradient fill, the top skill picked out, and the slide in the first time
+          // they are on screen (with less motion asked for, they are simply at their numbers).
           Spawn({
             className: 'card skill-bars reveal d1',
-            children: [
-              ...SKILL_BARS.map((b) =>
-                Spawn({
-                  className: `skill-bar${b.max ? ' max' : ''}`,
-                  children: [
-                    Spawn({ className: 'row', children: [Spawn({ tag: 'span', children: b.label }), Spawn({ tag: 'span', className: 'pct', children: `${b.value}%` })] }),
-                    // Set --w on the element itself: Spawn's style writer turns '--w' into '----w', which made every bar full.
-                    Spawn({ className: 'track', children: [Object.assign(Spawn({ className: 'fill' }), { style: `--w: ${b.value}%` })] }),
-                  ],
-                }),
-              ),
-            ],
+            children: SKILL_BARS.map((b) => Progress({ percent: b.value, size: 'large', label: b.label, showValue: true, fill: 'gradient', highlight: Boolean(b.max), slideIn: true })),
           }),
         ],
       }),
-      Spawn({ className: 'reveal', children: [tagCloud(TECH)] }),
+      // The tech words: NURVUS Tag, large (r4; John's 3C).
+      Spawn({ className: 'reveal', children: [Spawn({ className: 'skill-tags', children: TECH.map((t) => Tag({ size: 'large', children: t })) })] }),
     ],
   });
 
@@ -463,15 +456,16 @@ const buildProjects = () =>
                 children: [
                   Spawn({ className: 'pcard-head', children: [
                     Spawn({ tag: 'h3', className: 'pcard-name', children: out(p.url, p.name, '') }),
-                    // The "npm" badge is the npm link (John, 19 Dec 2026, picked "B · Two at most": no npm button, so
-                    // no card's buttons wrap to a second row).
+                    // The badges: NURVUS Tags (r4), "Live" in the success colour. The "npm" badge is the npm link (John,
+                    // 19 Dec 2026, picked "B · Two at most": no npm button, so no card's buttons wrap to a second row).
                     Spawn({ className: 'pcard-badges', children: p.badges.map(([t, k]) => (t === 'npm' && p.npm
-                      ? out(p.npm, 'npm \u2197', 'pcard-badge link', `${p.name} on npm`)
-                      : Spawn({ tag: 'span', className: `pcard-badge${k ? ` ${k}` : ''}`, children: t }))) }),
+                      ? out(p.npm, Tag({ children: 'npm \u2197' }), 'tag-link', `${p.name} on npm`)
+                      : Tag({ tone: k === 'live' ? 'success' : 'neutral', children: t }))) }),
                   ] }),
                   Spawn({ tag: 'p', className: 'pcard-line', children: p.line }),
                   p.credit && Spawn({ tag: 'p', className: 'pcard-credit', children: [p.credit.before, out(p.credit.href, p.credit.name, 'inline-link'), p.credit.after] }),
-                  Spawn({ tag: 'ul', className: 'pcard-stack', 'aria-label': 'Built with', children: p.stack.map((s) => Spawn({ tag: 'li', children: s })) }),
+                  // The stack words: NURVUS Tag, code (r4), still a list "Built with" for screen readers.
+                  Spawn({ tag: 'ul', className: 'pcard-stack', 'aria-label': 'Built with', children: p.stack.map((s) => Spawn({ tag: 'li', children: Tag({ variant: 'code', children: s }) })) }),
                   p.proof && Spawn({ tag: 'dl', className: 'pcard-proof', children: p.proof.map(([n, l]) => Spawn({ children: [Spawn({ tag: 'dt', children: n }), Spawn({ tag: 'dd', children: l })] })) }),
                   Spawn({
                     className: 'pcard-links',

@@ -1,8 +1,8 @@
 @nurvus/ui@0.1.0-alpha.1
-parts: Button
+parts: Button, Tag, Progress
 themes: tokyo-neon
 theme API: no
-made by: nurvus-vendor --parts Button --theme tokyo-neon --out vendor/nurvus
+made by: nurvus-vendor --parts Button,Tag,Progress --theme tokyo-neon --out vendor/nurvus
 files:
 nurvus.js
 respawn/Button.js
@@ -17,6 +17,11 @@ components/Button/iconAlone.js
 components/Button/iconLook.js
 components/Button/holdDom.js
 linkSpace.js
+respawn/Tag.js
+respawn/Progress.js
+progress.js
+components/Progress/behaviour.js
+styles/motion.json.js
 nurvus.css
 themes/tokyo-neon.css
 VERSION
