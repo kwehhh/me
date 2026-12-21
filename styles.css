@@ -96,6 +96,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
+  .skill-bars .skill-bar .fill { transition: none; }
   html { scroll-behavior: auto; }
 }
 

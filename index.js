@@ -390,10 +390,10 @@ const buildSkills = () =>
               ...SKILL_BARS.map((b) =>
                 Spawn({
                   className: `skill-bar${b.max ? ' max' : ''}`,
-                  style: { '--w': `${b.value}%` },
                   children: [
                     Spawn({ className: 'row', children: [Spawn({ tag: 'span', children: b.label }), Spawn({ tag: 'span', className: 'pct', children: `${b.value}%` })] }),
-                    Spawn({ className: 'track', children: [Spawn({ className: 'fill', style: { '--w': `${b.value}%` } })] }),
+                    // Set --w on the element itself: Spawn's style writer turns '--w' into '----w', which made every bar full.
+                    Spawn({ className: 'track', children: [Object.assign(Spawn({ className: 'fill' }), { style: `--w: ${b.value}%` })] }),
                   ],
                 }),
               ),
