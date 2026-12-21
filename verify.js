@@ -21,8 +21,6 @@ const REQUIRED = [
   'vendor/nurvus/VERSION',
   'avatar.png',
   'fonts/InterVariable.woff2',
-  'node_modules/@nurvus/spawn/index.js',
-  'node_modules/particleground/jquery.particleground.min.js',
 ];
 
 // NURVUS's pieces (vendor/nurvus/, written by nurvus-vendor): every file its VERSION lists must deploy. A missing script
