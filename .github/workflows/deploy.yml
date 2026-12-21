@@ -1,7 +1,7 @@
 name: Build & Deploy
 
-# The cv is a static site (no build). Just rsync the files to the server as
-# `jcage` into the jcage-owned serve dir. No building on the box, no sudo.
+# The cv is built here (npm run build: Vite writes the site to dist/), checked (npm run verify), and dist/ is
+# rsynced to the server as `jcage` into the jcage-owned serve dir. No building on the box, no sudo.
 on:
   push:
     branches: [ master ]
@@ -13,13 +13,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify dist/
+        run: npm run verify
+
       - name: Deploy to my.nurvus.ai (rsync as jcage)
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           rsync -az --delete \
-            --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='.DS_Store' \
             -e "ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" \
-            ./ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/var/www/my.nurvus.ai/"
+            ./dist/ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/var/www/my.nurvus.ai/"
           echo "Deployed cv to my.nurvus.ai"
