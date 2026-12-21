@@ -48,7 +48,7 @@
 import Spawn from './vendor/spawn.js';
 // NURVUS's parts, as browser-ready pieces (vendor/nurvus/, written by nurvus-vendor; its VERSION says how). One address
 // for every import: the pieces' own note.
-import { Button, Tag, Progress } from '/vendor/nurvus/nurvus.js';
+import { Button, Tag, Progress, RadarChart } from '/vendor/nurvus/nurvus.js';
 
 /* ------------------------------------------------------------------ */
 /* Data                                                               */
@@ -67,7 +67,7 @@ const STATS = [
   { display: '\u221E', label: 'Moments of delight' },
 ];
 
-// Skills radar (0–100). Varied for shape; Creativity is the lone max.
+// Skills radar (0–100). Varied for shape; Creativity is the lone max (RadarChart stars the highest itself).
 const RADAR = [
   { label: 'React', value: 90 },
   { label: 'TypeScript', value: 78 },
@@ -76,7 +76,7 @@ const RADAR = [
   { label: 'Design Systems', value: 88 },
   { label: 'Data Viz', value: 70 },
   { label: 'Performance', value: 80 },
-  { label: 'Creativity', value: 100, max: true },
+  { label: 'Creativity', value: 100 },
 ];
 
 const SKILL_BARS = [
@@ -233,60 +233,16 @@ const tagCloud = (tags) =>
   });
 
 /* ------------------------------------------------------------------ */
-/* Radar chart (hand-rolled SVG)                                      */
+/* Radar chart                                                        */
 /* ------------------------------------------------------------------ */
 
-const buildRadar = (skills) => {
-  // Wide viewBox leaves margin so edge labels never get clipped.
-  const W = 440;
-  const H = 360;
-  const cx = W / 2;
-  const cy = H / 2;
-  const R = 112;
-  const n = skills.length;
-  const rings = [0.25, 0.5, 0.75, 1];
-
-  const point = (value, i, radius = R) => {
-    const angle = (-90 + (360 / n) * i) * (Math.PI / 180);
-    const r = radius * (value / 100);
-    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-  };
-
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Skills radar chart">`;
-
-  // grid rings
-  rings.forEach((ring) => {
-    const pts = skills.map((_, i) => point(100 * ring, i).map((v) => v.toFixed(1)).join(',')).join(' ');
-    svg += `<polygon class="radar-grid-ring" points="${pts}" />`;
+// NURVUS RadarChart (r4) in the site's card: 8 axes, 4 rings, the highest point starred, the numbers in a list for
+// screen readers and in a "Show as a table" under it.
+const buildRadar = (skills) =>
+  Spawn({
+    className: 'card radar-card reveal',
+    children: RadarChart({ label: 'Skills', data: skills, size: 500, valueLabel: (n) => `${n} out of 100` }),
   });
-
-  // axes + labels
-  skills.forEach((s, i) => {
-    const [ex, ey] = point(100, i);
-    svg += `<line class="radar-axis-line" x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" />`;
-    const [lx, ly] = point(118, i);
-    const dx = lx - cx;
-    const anchor = Math.abs(dx) < 2 ? 'middle' : dx > 0 ? 'start' : 'end';
-    const dy = ly < cy - 2 ? -6 : ly > cy + 2 ? 14 : 4;
-    svg += `<text class="radar-label${s.max ? ' max' : ''}" x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}">${s.label}${s.max ? ' \u2605' : ''}</text>`;
-  });
-
-  // data polygon
-  const dataPts = skills.map((s, i) => point(s.value, i).map((v) => v.toFixed(1)).join(',')).join(' ');
-  svg += `<polygon class="radar-shape" points="${dataPts}" />`;
-
-  // vertex dots
-  skills.forEach((s, i) => {
-    const [px, py] = point(s.value, i);
-    svg += `<circle class="radar-dot${s.max ? ' max' : ''}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${s.max ? 5 : 3.5}" />`;
-  });
-
-  svg += `</svg>`;
-
-  const wrap = Spawn({ className: 'card radar-card reveal' });
-  wrap.innerHTML = svg;
-  return wrap;
-};
 
 /* ------------------------------------------------------------------ */
 /* Sections                                                           */

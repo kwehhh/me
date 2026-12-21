@@ -1,8 +1,8 @@
 @nurvus/ui@0.1.0-alpha.1
-parts: Button, Tag, Progress
+parts: Button, Tag, Progress, RadarChart
 themes: tokyo-neon
 theme API: no
-made by: nurvus-vendor --parts Button,Tag,Progress --theme tokyo-neon --out vendor/nurvus
+made by: nurvus-vendor --parts Button,Tag,Progress,RadarChart --theme tokyo-neon --out vendor/nurvus
 files:
 nurvus.js
 respawn/Button.js
@@ -22,6 +22,9 @@ respawn/Progress.js
 progress.js
 components/Progress/behaviour.js
 styles/motion.json.js
+respawn/RadarChart.js
+fieldId.js
+radarChart.js
 nurvus.css
 themes/tokyo-neon.css
 VERSION

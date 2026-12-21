@@ -23,5 +23,3 @@ body {
   background: linear-gradient(92deg, var(--nv-text) 0%, color-mix(in srgb, var(--nv-text) 50%, var(--nv-accent)) 60%, var(--nv-accent) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* The radar's shape keeps its pop against navy. (The top skill bar's glow is in styles.css, on NURVUS Progress.) */
-.radar-shape { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--nv-accent-fill) 50%, transparent)); }

@@ -19,7 +19,6 @@
   --bg-to: var(--nv-bg-alt);
   --accent: var(--nv-accent);
   --accent-soft: var(--nv-accent-fill);
-  --accent-warm: var(--nv-warning);
   --text: var(--nv-text);
   --text-dim: var(--nv-text-muted);
   --text-faint: var(--nv-text-subtle);
@@ -27,8 +26,6 @@
   --card-strong: var(--nv-surface);
   --border: var(--nv-border);
   --border-bright: color-mix(in srgb, var(--nv-accent) 42%, transparent);
-  /* Chart lines and dots (radar): halfway between white (the site before) and Tokyo Neon's text, John's "Middle". */
-  --chart-ink: color-mix(in srgb, var(--nv-text) 50%, #fff);
   --shadow: 0 24px 60px rgba(20, 4, 40, 0.45);
   --radius: 18px;
   --maxw: 1080px;
@@ -258,33 +255,10 @@ body {
   gap: 22px;
   align-items: center;
 }
-.radar-card {
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.radar-card svg { width: 100%; height: auto; max-width: 500px; overflow: visible; }
-.radar-axis-line { stroke: color-mix(in srgb, var(--chart-ink) 16%, transparent); stroke-width: 1; }
-.radar-grid-ring { fill: none; stroke: color-mix(in srgb, var(--chart-ink) 12%, transparent); stroke-width: 1; }
-.radar-shape {
-  fill: color-mix(in srgb, var(--nv-chart-area) 28%, transparent);
-  stroke: var(--nv-chart-1);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  /* animated via stroke-dash + scale */
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.05);
-  opacity: 0;
-  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
-}
-.in .radar-shape { transform: scale(1); opacity: 1; }
-.radar-dot { fill: var(--chart-ink); }
-.radar-dot.max { fill: var(--accent-warm); r: 6; filter: drop-shadow(0 0 8px var(--accent-warm)); }
-.radar-label { fill: var(--text-dim); font-size: 11px; font-family: var(--font-body); }
-.radar-label.max { fill: var(--accent-warm); font-weight: 700; }
-.radar-value { fill: var(--text-faint); font-size: 10px; font-family: var(--font-body); }
+/* The radar is NURVUS RadarChart (index.js; r4), as wide as the card lets it be: NURVUS draws its rings, shape, dots,
+   words and the star on the highest. */
+.radar-card { padding: 24px; display: flex; justify-content: center; }
+.radar-card > .nurvus { width: 100%; }
 
 /* The bars are NURVUS Progress (index.js; r4): NURVUS draws the track, the fills, the numbers and the slide. The glow
    under the top one is the site's own (John's 3B). */
