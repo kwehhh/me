@@ -1,6 +1,8 @@
 /* ============================================================
    Mix — original CV structure + the timeline (B) palette touches,
    no moving particles. Load after styles.tokyo.css.
+   Since 21 Dec 2026 only the July preview index-tokyo-static.html loads this file; styles.css holds the same rules
+   for the home and privacy pages.
    ============================================================ */
 
 /* Calm, static backdrop — hide the particle layer entirely. */

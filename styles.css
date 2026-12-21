@@ -13,23 +13,26 @@
 
 /* Colours: NURVUS Tokyo Neon roles (vendor/nurvus/themes/tokyo-neon.css, keyed on <html data-theme="tokyo-neon">).
    The site keeps its own names so its rules read as before; each points at a role. These were the 1 Aug "Tokyo Night"
-   copies in styles.tokyo.css until 20 Dec 2026 (John picked Tokyo Neon on the localhost test, r2: "neon2" + Middle). */
+   copies in styles.tokyo.css until 20 Dec 2026 (John picked Tokyo Neon on the localhost test, r2: "neon2" + Middle).
+   Since 21 Dec 2026 this file also holds what styles.tokyo.css and styles.tokyo-mix.css added (the glow behind the
+   page, the gradient titles, the mono labels, the solid cards, the links and footer lines): the home and privacy pages
+   load this file alone. Those two files stay for the July preview pages (index-tokyo*.html). */
 :root {
   --bg-from: var(--nv-bg);
   --bg-to: var(--nv-bg-alt);
   --accent: var(--nv-accent);
-  --accent-soft: var(--nv-accent-fill);
   --text: var(--nv-text);
   --text-dim: var(--nv-text-muted);
   --text-faint: var(--nv-text-subtle);
   --card: var(--nv-surface);
-  --card-strong: var(--nv-surface);
   --border: var(--nv-border);
   --border-bright: color-mix(in srgb, var(--nv-accent) 42%, transparent);
-  --shadow: 0 24px 60px rgba(20, 4, 40, 0.45);
+  --shadow: 0 24px 60px rgba(6, 8, 22, 0.55);
   --radius: 18px;
   --maxw: 1080px;
   --font-body: 'Inter', system-ui, sans-serif;
+  /* The small labels' mono (eyebrows, dates, company names, numbers' labels, "scroll to explore"). */
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -41,22 +44,20 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background-color: var(--bg-from);
-  background-image: linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 74%);
+  /* A neon glow at the top right, a faint aqua one at the top left, over the navy gradient. */
+  background-image:
+    radial-gradient(1100px 640px at 80% -8%, color-mix(in srgb, var(--nv-accent-fill) 20%, transparent), transparent 60%),
+    radial-gradient(820px 560px at 6% 6%, color-mix(in srgb, var(--nv-chart-3) 6%, transparent), transparent 55%),
+    linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 78%);
   background-attachment: fixed;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Fixed particle layer behind everything */
-.particles {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
+/* index.js's layer for the old particleground backdrop: only the July preview A draws in it (styles.tokyo.css). The
+   moving backdrop here is particles-plexus.js's own canvas. */
+.particles { display: none; }
 
 .page {
   position: relative;
@@ -72,9 +73,9 @@ body {
    question 1. */
 .section { padding: 84px 0 8px; }
 .section-eyebrow {
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.72rem;
   color: var(--accent);
@@ -86,6 +87,11 @@ body {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   margin: 0 0 24px;
   line-height: 1.1;
+  /* Electric titles: text to accent. */
+  background: linear-gradient(92deg, var(--nv-text) 0%, color-mix(in srgb, var(--nv-text) 50%, var(--nv-accent)) 60%, var(--nv-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ---------- Reveal-on-scroll ---------- */
@@ -176,23 +182,30 @@ body {
 /* scroll cue */
 .scroll-cue {
   margin: 48px 0 12px;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-faint);
   animation: bob 2.2s ease-in-out infinite;
 }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+/* It stays still for people who ask for less motion (after the rule above, so it wins). */
+@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
 
 /* ---------- Generic card ---------- */
+/* Solid, a faint fade from surface-hover at the top to surface at the bottom (John, r2); the accent-fill edge when
+   pointed at. The blur no longer shows through the solid fill, but taking it out changes how browsers draw the cards
+   (their fades and shadows, by up to 43/255), so it stays until a change is meant to look different. */
 .card {
-  background: var(--card);
+  background: linear-gradient(180deg, var(--nv-surface-hover) 0%, var(--nv-surface) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
+.card:hover { border-color: var(--nv-accent-fill); }
 
 /* ---------- About ---------- */
 .about-grid {
@@ -211,6 +224,7 @@ body {
 }
 .about-text p { margin: 0; }
 .about-text p + p { margin-top: 16px; }
+.about-greeting { font-size: 1.12rem; font-weight: 650; }
 .about-text strong { color: var(--text); font-weight: 600; }
 .about-wave { font-size: 1.5rem; }
 .about-aside {
@@ -251,9 +265,10 @@ body {
 .stat-num .suffix { color: var(--accent); }
 .stat-label {
   margin-top: 12px;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--text-dim);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
 }
 
 /* ---------- Skills / radar ---------- */
@@ -287,10 +302,10 @@ body {
   grid-template-columns: 170px 1fr;
   gap: 24px;
 }
-.xp-when { color: var(--text-faint); font-size: 0.85rem; font-family: var(--font-body); font-weight: 600; }
+.xp-when { color: var(--accent); font-size: 0.85rem; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.14em; }
 .xp-when .where { display: block; color: var(--text-faint); font-weight: 400; margin-top: 4px; }
 .xp-role { font-family: var(--font-body); font-weight: 700; font-size: 1.12rem; margin: 0 0 4px; }
-.xp-co { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
+.xp-co { color: var(--nv-chart-3); font-family: var(--font-mono); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.14em; }
 .xp-desc { color: var(--text-dim); line-height: 1.6; font-size: 0.96rem; margin: 12px 0 0; }
 
 /* ---------- Projects ---------- */
@@ -312,7 +327,7 @@ body {
   transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
 .pcard.reveal.d1 { transition-delay: 0.08s, 0.08s, 0s, 0s, 0s; }
 .pcard.reveal.d2 { transition-delay: 0.16s, 0.16s, 0s, 0s, 0s; }
-.pcard:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
+.pcard:hover { transform: translateY(-5px); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
 .pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: var(--nv-bg); overflow: hidden; }
 .pcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--nv-text-muted); white-space: pre; overflow: hidden; }
@@ -347,6 +362,16 @@ body {
 .pcard-links .pcard-github { margin-left: auto; }
 .pcard a:focus-visible { outline: 2px solid var(--nv-accent); outline-offset: 2px; }
 
+/* ---------- Text links ---------- */
+/* In a line of text ("Respawn", "Kamil", "Privacy", the privacy page's links): accent, a thin underline. */
+.inline-link {
+  color: var(--nv-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--nv-accent) 40%, transparent);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.inline-link:hover { color: var(--nv-accent); border-bottom-color: var(--nv-accent); }
+
 /* ---------- Footer ---------- */
 .footer {
   text-align: center;
@@ -361,12 +386,15 @@ body {
 /* .footer p reaches the eyebrow and the © lines too, so each says its own space: the eyebrow's 12 (every eyebrow's), the
    line → buttons 24, buttons → © 24 (John's 5A; it was a <br>'s 20, and .footer-note's 54 never applied). */
 .footer p { color: var(--text-dim); max-width: 480px; margin: 0 auto; line-height: 1.6; }
-.footer .section-eyebrow { margin-bottom: 12px; }
+.footer .section-eyebrow { margin-bottom: 12px; color: var(--accent); }
 .footer h2 + p { margin-bottom: 24px; }
 .hashtag { color: var(--accent); font-weight: 700; }
 .footer-actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
-.footer-note { font-size: 0.8rem; color: var(--text-faint); }
+.footer-note { font-size: 0.8rem; }
 .footer .footer-note { margin-top: 24px; }
+/* "Crafted with…" and "Privacy", each on its own line under "© 2026". */
+.footer-craft { display: block; margin-top: 12px; }
+.footer-privacy { display: block; margin: 12px auto 0; max-width: 460px; line-height: 1.5; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
