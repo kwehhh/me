@@ -4,9 +4,25 @@
 // a request that would leave this machine, sideways scroll, or a key part that is missing or never shows.
 // No pixel comparisons: fonts draw differently on Linux than on a Mac. Positions change with every design
 // round, so the only layout rule here is that each part fits the window's width.
+// The home page is checked in every language the build made (/ja/, /tr/: `npm run build:drafts` makes the drafts):
+// the same parts, in its own words, with its language, addresses, switcher and fonts.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import en from '../i18n/en.js';
+import ja from '../i18n/ja.js';
+import tr from '../i18n/tr.js';
 
 const SITE = 'https://johnyagiz.dev';
+// The repo's .js files are CommonJS to the test runner (package.json has no "type": "module"), so each arrives wrapped.
+const WORDS = Object.fromEntries([en, ja, tr].map((m) => m.default ?? m).map((words) => [words.lang, words]));
+
+// The languages the build made, in the switcher's order: the built English page lists them for search engines.
+const BUILT = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+const LISTED = [...BUILT.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="https:\/\/johnyagiz\.dev([^"]*)" title="([^"]+)"/g)]
+  .map(([, code, path, name]) => ({ code, path, name }));
+const LANGUAGES = LISTED.length ? LISTED : [{ code: 'en', path: '/', name: 'English' }];
+const LATIN_EXT = /\/inter-latin-ext-wght-normal(-[\w-]+)?\.woff2$/; // Inter's Latin Extended piece (ğ ş İ)
+const percent = (code, n) => new Intl.NumberFormat(code, { style: 'percent', maximumFractionDigits: 0 }).format(n / 100);
 const IN = /(^|\s)in(\s|$)/; // the class a part gets when it fades in
 
 // Collects everything that goes wrong on the page. Requests to another host are stopped before they go out.
@@ -86,12 +102,81 @@ async function expectInternalLinksAnswer(page, baseURL) {
   }
 }
 
-// The parts each page must draw. Sections are found by their ids (the same ids reading.js counts).
-const PAGES = {
-  '/': {
-    fits: 'header, section, footer, h1, h2, .card, .pcard, .skill-bars, .radar-chart-svg',
+// The home page in one language: its <html lang>, its address and every language's (hreflang), and the switcher
+// (NURVUS LanguageSwitcher, top right) with every language, this one marked; none on a site built in English alone.
+async function expectLanguages(page, { code, path }) {
+  const words = WORDS[code];
+  await expect(page.locator('html')).toHaveAttribute('lang', code);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}${path}`);
+  const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((links) => links.map((l) => `${l.hreflang} ${l.getAttribute('href')}`));
+  const switcher = page.locator('nav.language-switcher');
+  if (LANGUAGES.length === 1) {
+    expect(alternates, 'a site in English alone lists no other languages').toEqual([]);
+    await expect(switcher, 'a site in English alone has no language switcher').toHaveCount(0);
+    return;
+  }
+  expect(alternates, 'every language, and English for anyone else (x-default)').toEqual([...LANGUAGES.map((l) => `${l.code} ${SITE}${l.path}`), `x-default ${SITE}/`]);
+  await expect(switcher).toBeVisible();
+  await expect(switcher).toHaveAttribute('aria-label', words.languageLabel);
+  const links = await switcher.locator('a').evaluateAll((as) => as.map((a) => ({ name: a.textContent, href: a.getAttribute('href'), hreflang: a.hreflang, lang: a.lang, current: a.getAttribute('aria-current') })));
+  expect(links, 'the switcher offers every language by its own name, this one marked').toEqual(
+    LANGUAGES.map((l) => ({ name: l.name, href: l.path, hreflang: l.code, lang: l.code, current: l.code === code ? 'page' : null })));
+  // At the top right: its right edge on the page's (24 in from it on a desk, 16 on a phone), above the photo.
+  const { box, page: frame, avatar } = await page.evaluate(() => {
+    const rect = (el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY }; };
+    const p = document.querySelector('.page');
+    const pad = parseFloat(getComputedStyle(p).paddingRight);
+    return { box: rect(document.querySelector('nav.language-switcher')), page: { right: p.getBoundingClientRect().right - pad }, avatar: rect(document.querySelector('.hero-avatar')) };
+  });
+  expect(Math.abs(box.right - frame.right), "the switcher ends where the page's text does").toBeLessThanOrEqual(1);
+  expect(box.top, 'the switcher sits at the top').toBeLessThanOrEqual(24);
+  expect(box.bottom, 'the switcher is above the photo').toBeLessThan(avatar.top);
+}
+
+// The fonts a home page downloads: Inter's Latin Extended piece only for a language whose letters need it (Turkish's
+// ğ ş İ), and there the letters are drawn in it, not in a fallback font.
+async function expectFonts(page, { code }, fonts, browserName) {
+  const ext = fonts.filter((url) => LATIN_EXT.test(new URL(url).pathname));
+  if (code !== 'tr') {
+    expect(ext, `the ${code} home page downloads no Latin Extended font`).toEqual([]);
+    return;
+  }
+  expect(ext.length, 'the Turkish page downloads Inter\'s Latin Extended piece').toBeGreaterThan(0);
+  const face = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const f = [...document.fonts].find((x) => x.family.replace(/["']/g, '') === 'Inter Latin Extended');
+    // Drawn in the piece, ğ ş İ are narrower than in a monospace fallback; without it they would fall back.
+    const width = (family) => { const s = document.createElement('span'); s.style.cssText = `position:absolute;white-space:nowrap;font:700 48px ${family}`; s.textContent = 'ğşİĞŞ'; document.body.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+    return { status: f?.status, family: getComputedStyle(document.querySelector('#top h1')).fontFamily, inter: width('"Inter Latin Extended", monospace'), fallback: width('monospace') };
+  });
+  expect(face.status, 'the Latin Extended face loaded').toBe('loaded');
+  expect(face.family, "the Turkish page's text lists it after Inter").toMatch(/^Inter, "?Inter Latin Extended"?,/);
+  expect(face.inter, 'ğ ş İ Ğ Ş are drawn in it').not.toBe(face.fallback);
+  if (browserName === 'chromium') {
+    // Chromium names the fonts that drew a part: every letter of the name and the pitch in Inter (a web font).
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument');
+    for (const selector of ['#top h1', '.hero-pitch']) { // Yağız; İyi, buluşturan, erişilebilirliği
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      const { fonts: used } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+      expect(used.map((f) => `${f.familyName}${f.isCustomFont ? '' : ' (not the web font)'}`), `${selector} is drawn in Inter alone`).toEqual(['Inter']);
+    }
+  }
+}
+
+// The home page in one language: every part, in its words.
+const home = (language) => {
+  const { code } = language;
+  const words = WORDS[code];
+  return {
+    language,
+    fits: 'header, section, footer, h1, h2, .card, .pcard, .skill-bars, .radar-chart-svg, nav.language-switcher',
     async draws(page) {
-      await expect(page.locator('#top h1')).toHaveText('John Yagiz');
+      await expectLanguages(page, language);
+      await expect(page.locator('#top h1')).toHaveText(words.name);
+      await expect(page.locator('.hero-avatar')).toHaveAttribute('alt', words.name);
       await expectPicturesLoaded(page, '.hero-avatar');
       for (const id of ['about', 'skills', 'career', 'projects', 'contact']) {
         await expect(page.locator(`#${id} h2`).first(), `section #${id} has no heading`).toBeVisible();
@@ -99,24 +184,27 @@ const PAGES = {
       await revealAll(page);
 
       for (const count of await page.locator('.count[data-to]').all()) {
-        await expect(count).toHaveText(Number(await count.getAttribute('data-to')).toLocaleString('en-US'));
+        await expect(count).toHaveText(Number(await count.getAttribute('data-to')).toLocaleString(code));
       }
+      // The percent tile, written the language's way ("100%", Turkish "%100").
+      await expect(page.locator('.stat-num').filter({ has: page.locator('.count[data-to="100"]') })).toHaveText(percent(code, 100));
 
       const bars = page.locator('.skill-bars [role=progressbar]');
       await expect(bars.first()).toBeVisible();
       for (const bar of await bars.all()) {
         const label = await bar.getAttribute('aria-label');
-        const percent = Number(await bar.getAttribute('aria-valuenow'));
+        const now = Number(await bar.getAttribute('aria-valuenow'));
         await expect.poll(() => bar.evaluate((el) => {
           const track = el.querySelector('.progress-track').getBoundingClientRect();
           return Math.round((el.querySelector('.bar').getBoundingClientRect().width / track.width) * 100);
-        }), { message: `skill bar "${label}" should fill to ${percent}%` }).toBe(percent);
+        }), { message: `skill bar "${label}" should fill to ${now}%` }).toBe(now);
+        await expect(bar.locator('.progress-value'), `skill bar "${label}" writes its number the page's way`).toHaveText(percent(code, now));
       }
 
       await expect(page.locator('.radar-chart-svg')).toBeVisible();
       await expect(page.locator('.radar-chart-shape')).toHaveAttribute('points', /\d/);
       const axes = await page.locator('.radar-chart-axis').count();
-      await page.getByText('Show as a table').click();
+      await page.getByText(words.skills.chart.table).click();
       await expect(page.locator('.radar-chart-table table')).toBeVisible();
       await expect(page.locator('.radar-chart-table tbody tr'), 'the radar table has a row per axis').toHaveCount(axes);
 
@@ -126,15 +214,28 @@ const PAGES = {
       await expect(cards.locator('img').first()).toBeAttached();
       await expectPicturesLoaded(page, '#projects .pcard img');
 
-      await expect(page.locator('#contact a[href="/privacy/"]')).toBeVisible();
+      // The privacy page is in English (John's 4B): another language's link says so, and hreflang.
+      const privacy = page.locator('#contact a[href="/privacy/"]');
+      await expect(privacy).toBeVisible();
+      await expect(privacy).toHaveText(words.contact.privacy);
+      if (code !== 'en') await expect(privacy).toHaveAttribute('hreflang', 'en');
     },
-  },
+  };
+};
+
+// The parts each page must draw. Sections are found by their ids (the same ids reading.js counts).
+const PAGES = {
+  ...Object.fromEntries(LANGUAGES.map((language) => [language.path, home(language)])),
   '/privacy/': {
-    fits: 'main, h1, h2, .card',
+    fits: 'main, h1, h2, .card, .privacy-note',
     async draws(page) {
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page.locator('main h1')).not.toBeEmpty();
       await expect(page.locator('a.back[href="/"]')).toBeVisible();
+      // On a site in other languages too: "This page is in English only", in each, at the top.
+      const others = LANGUAGES.filter(({ code }) => code !== 'en');
+      await expect(page.locator('.privacy-note p')).toHaveCount(others.length);
+      for (const { code } of others) await expect(page.locator(`.privacy-note p[lang="${code}"]`)).toHaveText(WORDS[code].privacyNote);
       await revealAll(page);
     },
   },
@@ -151,13 +252,16 @@ for (const motion of ['no-preference', 'reduce']) {
   test.describe(motion === 'reduce' ? 'reduced motion' : 'motion on', () => {
     test.use({ contextOptions: { reducedMotion: motion } });
 
-    for (const [path, { fits, draws }] of Object.entries(PAGES)) {
-      test(`${path} loads clean and draws its parts`, async ({ page, baseURL }) => {
+    for (const [path, { language, fits, draws }] of Object.entries(PAGES)) {
+      test(`${path} loads clean and draws its parts`, async ({ page, baseURL, browserName }) => {
         const problems = await watch(page, baseURL);
+        const fonts = [];
+        page.on('request', (req) => { if (/\.woff2$/.test(new URL(req.url()).pathname)) fonts.push(req.url()); });
         try {
           await page.goto(path);
           await draws(page);
           await expectFontLoaded(page);
+          if (language) await expectFonts(page, language, fonts, browserName);
           await expectFits(page, fits);
           await expectInternalLinksAnswer(page, baseURL);
         } finally {

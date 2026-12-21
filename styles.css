@@ -10,6 +10,20 @@
   font-display: swap;
   src: url('fonts/InterVariable.woff2') format('woff2');
 }
+/* Inter's Latin Extended piece, for the letters the file above doesn't have: Turkish's ğ ş İ Ğ Ş (ı is in it already).
+   Under its own name, listed only where the words are Turkish (below), so other pages' fonts are exactly as before
+   (a second 'Inter' face, even never downloaded, moves WebKit's emoji by a fraction of a pixel), and downloaded only
+   for a page that uses one of these letters (unicode-range). Both files are @fontsource-variable/inter 5.3.1's (the
+   one above is its latin-wght-normal, byte for byte); the licence is fonts/OFL.txt. */
+@font-face {
+  font-family: 'Inter Latin Extended';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 /* Colours: NURVUS Tokyo Neon roles (vendor/nurvus/themes/tokyo-neon.css, keyed on <html data-theme="tokyo-neon">).
    The site keeps its own names so its rules read as before; each points at a role. These were the 1 Aug "Tokyo Night"
@@ -33,6 +47,31 @@
   --font-body: 'Inter', system-ui, sans-serif;
   /* The small labels' mono (eyebrows, dates, company names, numbers' labels, "scroll to explore"). */
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* Turkish (/tr/, and the privacy page's Turkish line): Inter with its Latin Extended piece. */
+:root:lang(tr), .privacy-note :lang(tr) {
+  --font-body: 'Inter', 'Inter Latin Extended', system-ui, sans-serif;
+  --nv-font-sans: "Inter Variable", "Inter", 'Inter Latin Extended', -apple-system, sans-serif;
+}
+.privacy-note :lang(tr) { font-family: var(--font-body); }
+
+/* Japanese (/ja/): the device's own Japanese font after Inter, nothing downloaded for it (John's 6A, 21 Dec 2026).
+   Inter still draws the Latin letters (John Yagiz, React); the kana and kanji come from the first of these the
+   device has: Hiragino on Apple devices, Noto Sans JP or Noto Sans CJK JP on Android and Linux, Yu Gothic or Meiryo on
+   Windows. NURVUS's parts read --nv-font-sans and --nv-font-mono. */
+:root:lang(ja) {
+  --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo;
+  --font-body: 'Inter', var(--jp), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, var(--jp), monospace;
+  --nv-font-sans: "Inter Variable", "Inter", var(--jp), -apple-system, sans-serif;
+  --nv-font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, var(--jp), monospace;
+}
+/* Japanese has no spaces, so a browser may break a line between any two characters, even mid-word. Headings and short
+   labels break only where i18n/ja.js marks a break (between phrases), or anywhere if a phrase is wider than the line. */
+:lang(ja) :is(h1, h2, h3, .hero-role, .hero-pitch, .about-greeting, .section-eyebrow, .stat-label, .xp-when, .xp-role, .pcard-proof dd, .radar-chart-label) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 * { box-sizing: border-box; }
@@ -397,6 +436,12 @@ body {
 .footer-craft { display: block; margin-top: 12px; }
 .footer-privacy { display: block; margin: 12px auto 0; max-width: 460px; line-height: 1.5; }
 
+/* ---------- Language switcher ---------- */
+/* NURVUS LanguageSwitcher (English · 日本語 · Türkçe) at the top right of the home page (John's 3A, 21 Dec 2026), its
+   right edge on the page's: 24 down and in on a desk, 16 on a phone (the phone frame). Only on a site built in more
+   than one language. */
+.lang-switch { position: absolute; top: 24px; right: 24px; z-index: 2; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .about-grid, .skills-grid { grid-template-columns: 1fr; }
@@ -409,4 +454,5 @@ body {
   .hero-avatar { width: 132px; height: 132px; }
   /* NURVUS's phone frame (John's 8A). */
   .page { padding-left: 16px; padding-right: 16px; }
+  .lang-switch { top: 16px; right: 16px; }
 }

@@ -41,52 +41,61 @@
 // (QB0ZDOLC7itz!;:.:. .  )
 //  """"""""""""""""""""""
 //
-// Single-page About scroll, built with the @nurvus/spawn DOM helper.
-// Vite bundles it for the site (npm run build, vite.config.mjs). As plain files it runs too: serve the repo root over HTTP.
+// Single-page About scroll, built with the @nurvus/spawn DOM helper, in any of the site's languages: drawPage(words)
+// draws it from one language's words (i18n/en.js, i18n/ja.js, i18n/tr.js). Each home page's <script> passes its own
+// (index.html for English; vite.config.mjs makes /ja/ and /tr/ from index.html), so a page holds only its own words
+// and draws them at once: no English first, no switching in the browser.
+// Vite bundles it for the site (npm run build, vite.config.mjs). As plain files the English page runs too: serve the
+// repo root over HTTP.
 //
 
 import Spawn from './vendor/spawn.js';
 // NURVUS's parts, as browser-ready pieces (vendor/nurvus/, written by nurvus-vendor; its VERSION says how). One address
 // for every import: the pieces' own note.
-import { Button, Tag, Progress, RadarChart } from '/vendor/nurvus/nurvus.js';
+import { Button, Tag, Progress, RadarChart, LanguageSwitcher } from '/vendor/nurvus/nurvus.js';
 
 /* ------------------------------------------------------------------ */
-/* Data                                                               */
+/* Data (the words are in i18n/<language>.js, under the same keys)    */
 /* ------------------------------------------------------------------ */
 
 const LINKS = {
   github: 'https://github.com/kwehhh',
   linkedin: 'https://www.linkedin.com/in/real-yagiz/',
+  kamil: 'https://github.com/kamaca',
+  respawn: 'https://github.com/kwehhh/Respawn',
+  backdrop: 'https://codepen.io/Arti-Gagarin/pen/RNojrjK',
 };
 
-// Evergreen, non-sensitive highlights (no employer metrics).
+// Evergreen, non-sensitive highlights (no employer metrics). A percent is written the page's language's way
+// (Intl: "100%" in English and Japanese, "%100" in Turkish).
 const STATS = [
-  { to: 10, suffix: '+', label: 'Years crafting UI' },
-  { to: 4, suffix: '', label: 'Design systems shipped' },
-  { to: 100, suffix: '%', label: 'Accessibility-first' },
-  { display: '\u221E', label: 'Moments of delight' },
+  { key: 'years', to: 10, suffix: '+' },
+  { key: 'systems', to: 4, suffix: '' },
+  { key: 'accessibility', to: 100, percent: true },
+  { key: 'delight', display: '\u221E' },
 ];
 
 // Skills radar (0–100). Varied for shape; Creativity is the lone max (RadarChart stars the highest itself).
 const RADAR = [
-  { label: 'React', value: 90 },
-  { label: 'TypeScript', value: 78 },
-  { label: 'CSS & Motion', value: 95 },
-  { label: 'Accessibility', value: 84 },
-  { label: 'Design Systems', value: 88 },
-  { label: 'Data Viz', value: 70 },
-  { label: 'Performance', value: 80 },
-  { label: 'Creativity', value: 100 },
+  { key: 'react', value: 90 },
+  { key: 'typescript', value: 78 },
+  { key: 'css', value: 95 },
+  { key: 'accessibility', value: 84 },
+  { key: 'designSystems', value: 88 },
+  { key: 'dataViz', value: 70 },
+  { key: 'performance', value: 80 },
+  { key: 'creativity', value: 100 },
 ];
 
 const SKILL_BARS = [
-  { label: 'Creativity & easter eggs', value: 100, max: true },
-  { label: 'CSS & animation', value: 98 },
-  { label: 'React / TypeScript', value: 95 },
-  { label: 'Design systems', value: 95 },
-  { label: 'Accessibility (WCAG 2.1)', value: 92 },
+  { key: 'creativity', value: 100, max: true },
+  { key: 'css', value: 98 },
+  { key: 'reactTypescript', value: 95 },
+  { key: 'designSystems', value: 95 },
+  { key: 'accessibility', value: 92 },
 ];
 
+// Tech words: the same in every language.
 const TECH = [
   'HTML', 'CSS (Sass/Less)', 'JavaScript (ES6+)', 'TypeScript', 'React', 'Node.js',
   'D3.js', 'Backbone.js', 'jQuery', 'REST', 'GraphQL', 'Webpack', 'Vite', 'Jest',
@@ -94,25 +103,17 @@ const TECH = [
   'WCAG 2.1', 'i18n',
 ];
 
+// `to: null`: to the present.
 const EXPERIENCE = [
-  {
-    when: '2014 — Present', where: 'Seattle, WA',
-    role: 'Front-End Engineer', co: 'Nutanix',
-    desc: 'Building enterprise design systems, accessible UI components, and data visualizations at scale.',
-    tags: ['React', 'TypeScript', 'Design Systems', 'Accessibility', 'Data Viz'],
-  },
-  {
-    when: '2010 — 2014', where: 'Foster City, CA',
-    role: 'Email Content Developer', co: 'Acxiom',
-    desc: 'Crafted responsive, personalized email and landing-page experiences for major brands.',
-    tags: ['HTML/CSS', 'Responsive Email', 'Personalization'],
-  },
+  { key: 'nutanix', from: 2014, to: null, co: 'Nutanix' },
+  { key: 'acxiom', from: 2010, to: 2014, co: 'Acxiom' },
 ];
 
 // The project cards ("Proof" cards; John, 17 Dec 2026, picked from three on a localhost test card). Each: a picture
 // (a shot of the live site in img/projects/, made by tools/shoot-project-pictures.mjs, or a code or ASCII picture), a
 // line, stack words, up to three numbers anyone can check (the live sites, the public repos, npm; checked 17 Dec 2026),
-// and links. A live app whose code isn't public has no `repo`.
+// and links. A live app whose code isn't public has no `repo`. Its line and numbers are the language's
+// (words.projects.items[key]); a badge is a word (words.projects.badges[name]), the npm link, or a year.
 const GOBLIN = String.raw`                         .--------.
                         / $  $  $  \
   ___            ___   |  $ LOOT $  |
@@ -126,69 +127,53 @@ const GOBLIN = String.raw`                         .--------.
         _|    |_          $   $   $`;
 const PROJECTS = [
   {
-    name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: 'img/projects/fieldrun.jpg',
-    badges: [['Live', 'live'], ['Private code']],
-    line: 'Site photos, done right: the crew gets the exact shot list on their phone, and the job isn\u2019t done until every photo is in.',
+    key: 'fieldrun', name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: '/img/projects/fieldrun.jpg',
+    badges: ['live', 'privateCode'],
     // John, 17 Dec 2026: "field run is also built together with kamil".
-    credit: { before: 'Built together with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
+    withKamil: true,
     stack: ['TypeScript'],
-    proof: [['14 days', 'free trial'], ['1 price', 'for the whole crew'], ['14 months', 'photos kept']],
   },
   {
     // John, 19 Dec 2026: "Add WordMe.sh as well to the list". Words from wordme.sh's own front page; its code is private.
-    name: 'WordMe.sh', url: 'https://wordme.sh/', site: 'wordme.sh', pic: 'img/projects/wordme.jpg',
-    badges: [['Live', 'live'], ['Private code']],
-    line: 'Your words have a place: notes, lists and pictures in one spot. It works without a connection and syncs between your devices on its own.',
+    key: 'wordme', name: 'WordMe.sh', url: 'https://wordme.sh/', site: 'wordme.sh', pic: '/img/projects/wordme.jpg',
+    badges: ['live', 'privateCode'],
     stack: ['React', 'TypeScript', 'NURVUS'],
-    proof: [['100 MB', 'free, no card'], ['Offline', 'syncs when back'], ['Invite only', 'for now']],
   },
   {
-    name: 'Image Slicer', url: 'https://imageslicer.com', site: 'imageslicer.com', pic: 'img/projects/imageslicer.jpg',
-    badges: [['Live', 'live'], ['Free + Pro']],
-    line: 'Upload an image, slice it into a clean grid, and export every piece \u2014 chop chop.',
-    credit: { before: 'Built together with ', name: 'Kamil', href: 'https://github.com/kamaca', after: '.' },
+    key: 'imageslicer', name: 'Image Slicer', url: 'https://imageslicer.com', site: 'imageslicer.com', pic: '/img/projects/imageslicer.jpg',
+    badges: ['live', 'freePlusPro'],
+    withKamil: true,
     stack: ['Laravel', 'Vue', 'TypeScript'],
-    proof: [['v3.1', 'live now'], ['3', 'plans'], ['2', 'builders']],
   },
   {
-    name: 'NURVUS Design System', url: 'https://design.nurvus.ai/', site: 'design.nurvus.ai', pic: 'img/projects/nurvus.jpg',
+    key: 'nurvus', name: 'NURVUS Design System', url: 'https://design.nurvus.ai/', site: 'design.nurvus.ai', pic: '/img/projects/nurvus.jpg',
     repo: 'https://github.com/kwehhh/nurvus-design-system', npm: 'https://www.npmjs.com/package/@nurvus/ui',
-    badges: [['Live', 'live'], ['npm']],
-    line: 'A React component library with plain-DOM twins, nine themes, and its own docs site.',
+    badges: ['live', 'npm'],
     stack: ['TypeScript', 'React', 'SCSS'],
-    proof: [['54', 'components'], ['9', 'themes'], ['85', 'releases on npm']],
   },
   {
-    name: 'CSS Animation Factory', url: 'https://animated.nurvus.ai/', site: 'animated.nurvus.ai', pic: 'img/projects/animated.jpg',
+    key: 'animated', name: 'CSS Animation Factory', url: 'https://animated.nurvus.ai/', site: 'animated.nurvus.ai', pic: '/img/projects/animated.jpg',
     repo: 'https://github.com/kwehhh/css-animation-factory',
-    badges: [['Live', 'live']],
-    line: 'A playground for CSS animations: build one in layers on a keyframe timeline, then copy out its HTML and CSS.',
+    badges: ['live'],
     stack: ['React', 'JavaScript', 'CSS'],
-    proof: [['4', 'ready-made animations'], ['HTML + CSS', 'to copy out']],
   },
   {
-    name: 'Respawn', url: 'https://github.com/kwehhh/Respawn',
+    key: 'respawn', name: 'Respawn', url: 'https://github.com/kwehhh/Respawn',
     code: "import Spawn, { Mount }\n  from '@nurvus/respawn';\n\nconst el = Spawn(\n  'Your Respawn is ready.'\n);\nMount(document.body, el);",
-    badges: [['Runs this site']],
-    line: 'A fast, lightweight DOM runtime built around explicit creation and re-creation. This site is built with it.',
+    badges: ['runsThisSite'],
     stack: ['JavaScript'],
-    proof: [['1', 'dependency']],
   },
   {
-    name: 'warp-gate', url: 'https://github.com/kwehhh/warp-gate',
+    key: 'warpgate', name: 'warp-gate', url: 'https://github.com/kwehhh/warp-gate',
     code: '# launch a brand new full-stack app\n$ npm install\n$ npm run launch',
-    badges: [['2022']],
-    line: 'Rapidly deploy modern web apps. Just insert token here.',
+    badges: [2022],
     stack: ['React', 'Express', 'TypeScript', 'Webpack', 'Sass'],
-    proof: [['9', 'tools packed in']],
   },
   {
-    name: 'treasure-goblin', url: 'https://github.com/kwehhh/treasure-goblin',
-    ascii: GOBLIN, asciiLabel: 'ASCII art: a goblin making off with a sack of loot',
-    badges: [['2022']],
-    line: 'Plenty of utilities to last days or even weeks!',
+    key: 'goblin', name: 'treasure-goblin', url: 'https://github.com/kwehhh/treasure-goblin',
+    ascii: GOBLIN,
+    badges: [2022],
     stack: ['TypeScript'],
-    proof: [['11', 'utilities'], ['Respawn', 'uses them']],
   },
 ];
 
@@ -212,6 +197,19 @@ const icon = (svg, cls = 'ico') => {
   return s;
 };
 
+// A link that opens in a new tab: a project's name, the credit line's "Kamil", the footer's "Respawn".
+const out = (href, text, cls, label) => Spawn({ tag: 'a', className: cls, href, target: '_blank', rel: 'noopener', ...(label ? { 'aria-label': label } : {}), children: text });
+
+// A line of words as the strings files write it (i18n/en.js explains): plain words, bold, a hashtag, or a link.
+const line = (parts) => (Array.isArray(parts) ? parts : [parts]).map((part) => {
+  if (typeof part === 'string') return part;
+  if (part.strong) return Spawn({ tag: 'strong', children: part.strong });
+  if (part.b) return Spawn({ tag: 'b', children: part.b });
+  if (part.hashtag) return Spawn({ tag: 'span', className: 'hashtag', children: part.hashtag });
+  if (part.link) return out(LINKS[part.link], part.text, 'inline-link');
+  throw new Error(`a part of a line it can't draw: ${JSON.stringify(part)}`);
+});
+
 const eyebrow = (text) => Spawn({ tag: 'p', className: 'section-eyebrow', children: text });
 const title = (text) => Spawn({ tag: 'h2', className: 'section-title reveal', children: text });
 
@@ -229,73 +227,79 @@ const tagCloud = (tags) =>
     children: tags.map((t) => Tag({ size: 'large', children: t })),
   });
 
+// The languages the site is built in, as the page's <head> lists them for search engines (vite.config.mjs writes a
+// <link rel="alternate" hreflang> for each, its name in its own words in `title`): the switcher offers the same ones.
+// The links are this site's own addresses (/ja/), so a copy on this Mac stays on this Mac.
+const builtLanguages = () =>
+  [...document.querySelectorAll('link[rel="alternate"][hreflang]:not([hreflang="x-default"])')]
+    .map((link) => ({ code: link.hreflang, name: link.title, href: new URL(link.href).pathname }));
+
 /* ------------------------------------------------------------------ */
-/* Radar chart                                                        */
+/* Sections, each in the language of `words`                          */
 /* ------------------------------------------------------------------ */
+
+// The language switcher (NURVUS LanguageSwitcher), at the top right (John's 3A): English · 日本語 · Türkçe, this
+// page's marked. Only when the site is built in more than one language.
+const buildSwitcher = (words) => {
+  const languages = builtLanguages();
+  return languages.length > 1
+    ? LanguageSwitcher({ languages, current: words.lang, label: words.languageLabel, className: 'lang-switch' })
+    : null;
+};
 
 // NURVUS RadarChart (r4) in the site's card: 8 axes, 4 rings, the highest point starred, the numbers in a list for
-// screen readers and in a "Show as a table" under it.
-const buildRadar = (skills) =>
+// screen readers and in a table under it ("Show as a table"), every word the page's language.
+const buildRadar = (words) =>
   Spawn({
     className: 'card radar-card reveal',
-    children: RadarChart({ label: 'Skills', data: skills, size: 500, valueLabel: (n) => `${n} out of 100` }),
+    children: RadarChart({
+      ...words.skills.chart,
+      data: RADAR.map((r) => ({ label: words.skills.axes[r.key], value: r.value })),
+      size: 500,
+      locale: words.lang,
+    }),
   });
 
-/* ------------------------------------------------------------------ */
-/* Sections                                                           */
-/* ------------------------------------------------------------------ */
-
-const buildHero = () =>
+const buildHero = (words) =>
   Spawn({
     tag: 'header',
     className: 'hero',
     id: 'top',
     children: [
-      Spawn({ tag: 'img', className: 'hero-avatar reveal', src: 'avatar.png', alt: 'John Yagiz' }),
-      Spawn({ tag: 'h1', className: 'hero-name reveal d1', children: 'John Yagiz' }),
-      Spawn({ tag: 'p', className: 'hero-role reveal d1', children: 'Senior Front-End Engineer · Design Systems' }),
-      Spawn({
-        tag: 'p', className: 'hero-pitch reveal d2',
-        children: 'I build accessible-first, pixel-perfect interfaces where thoughtful design meets clean, scalable code \u2014 driven by a passion for delightful, memorable user experiences.',
-      }),
-      Spawn({ tag: 'p', className: 'hero-meta reveal d2', children: 'Seattle, WA · 10+ years crafting UI' }),
+      Spawn({ tag: 'img', className: 'hero-avatar reveal', src: '/avatar.png', alt: words.name }),
+      Spawn({ tag: 'h1', className: 'hero-name reveal d1', children: words.name }),
+      Spawn({ tag: 'p', className: 'hero-role reveal d1', children: words.hero.role }),
+      Spawn({ tag: 'p', className: 'hero-pitch reveal d2', children: words.hero.pitch }),
+      Spawn({ tag: 'p', className: 'hero-meta reveal d2', children: words.hero.meta }),
       Spawn({ className: 'hero-actions reveal d3', children: linkButtons() }),
-      Spawn({ tag: 'p', className: 'scroll-cue', children: 'scroll to explore' }),
+      Spawn({ tag: 'p', className: 'scroll-cue', children: words.hero.scrollCue }),
     ],
   });
 
-const buildAbout = () =>
+const buildAbout = (words) =>
   Spawn({
     tag: 'section', className: 'section', id: 'about',
     children: [
-      eyebrow('About'),
-      title('A little about me'),
+      eyebrow(words.about.eyebrow),
+      title(words.about.title),
       Spawn({
         className: 'about-grid',
         children: [
           Spawn({
             className: 'card about-text reveal',
             children: [
-              Spawn({ tag: 'p', className: 'about-greeting', children: [Spawn({ tag: 'span', className: 'about-wave', children: 'Hi, I\u2019m John ' }), '\uD83D\uDC4B'] }),
-              Spawn({ tag: 'p', children: 'A Seattle-based front-end engineer who\u2019s spent the last decade making design systems that other engineers genuinely enjoy using.' }),
-              Spawn({ tag: 'p', children: [ 'I live at the intersection of ', Spawn({ tag: 'strong', children: 'design and engineering' }), ': buttery animations, pixel-perfect UI, and accessibility that works for everyone.' ] }),
-              Spawn({ tag: 'p', children: [ 'Over the years I\u2019ve built secret 404 pages, hidden mini-games, and other subtle yet exciting touches into enterprise software. Bringing ', Spawn({ tag: 'strong', children: 'delight' }), ' to users is my passion \u2014 I\u2019m always chasing the ultimate user experience. Let\u2019s build something delightful together.' ] }),
+              Spawn({ tag: 'p', className: 'about-greeting', children: [Spawn({ tag: 'span', className: 'about-wave', children: words.about.greeting }), '\uD83D\uDC4B'] }),
+              ...words.about.paragraphs.map((p) => Spawn({ tag: 'p', children: line(p) })),
             ],
           }),
           Spawn({
             className: 'card about-aside reveal d1',
-            children: [
-              { dot: true, html: ['Employment ', ['b', 'Front-End Engineer @ Nutanix']] },
-              { html: [['b', '10+ years'], ' on the design-system & UI-platform frontier'] },
-              { html: [['b', 'WCAG 2.1'], ' accessibility advocate'] },
-              { html: ['D3 ', ['b', 'data-viz'], ' & custom virtualization nerd'] },
-              { html: ['Easter-egg enthusiast \uD83E\uDD5A'] },
-            ].map((f) =>
+            children: words.about.facts.map((fact) =>
               Spawn({
                 className: 'fact',
                 children: [
                   Spawn({ className: 'dot' }),
-                  Spawn({ tag: 'span', className: 'label', children: f.html.map((part) => Array.isArray(part) ? Spawn({ tag: part[0], children: part[1] }) : part) }),
+                  Spawn({ tag: 'span', className: 'label', children: line(fact) }),
                 ],
               }),
             ),
@@ -305,7 +309,17 @@ const buildAbout = () =>
     ],
   });
 
-const buildStats = () =>
+// A tile's number: counted up from 0 when it comes on screen (.count), its sign beside it in the accent (.suffix),
+// the percent sign where the page's language puts it.
+const statNumber = (s, lang) => {
+  if (s.display) return [Spawn({ tag: 'span', children: s.display })];
+  const count = () => Spawn({ tag: 'span', class: 'count', 'data-to': String(s.to), children: '0' });
+  if (!s.percent) return [count(), Spawn({ tag: 'span', className: 'suffix', children: s.suffix })];
+  return new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).formatToParts(s.to / 100)
+    .map((part) => (part.type === 'integer' ? count() : Spawn({ tag: 'span', className: 'suffix', children: part.value })));
+};
+
+const buildStats = (words) =>
   Spawn({
     tag: 'section', className: 'section',
     children: [
@@ -315,16 +329,8 @@ const buildStats = () =>
           Spawn({
             className: `card stat reveal d${i % 3}`,
             children: [
-              Spawn({
-                tag: 'div', className: 'stat-num',
-                children: s.display
-                  ? [Spawn({ tag: 'span', children: s.display })]
-                  : [
-                      Spawn({ tag: 'span', class: 'count', 'data-to': String(s.to), children: '0' }),
-                      Spawn({ tag: 'span', className: 'suffix', children: s.suffix }),
-                    ],
-              }),
-              Spawn({ tag: 'div', className: 'stat-label', children: s.label }),
+              Spawn({ tag: 'div', className: 'stat-num', children: statNumber(s, words.lang) }),
+              Spawn({ tag: 'div', className: 'stat-label', children: words.stats[s.key] }),
             ],
           }),
         ),
@@ -332,21 +338,22 @@ const buildStats = () =>
     ],
   });
 
-const buildSkills = () =>
+const buildSkills = (words) =>
   Spawn({
     tag: 'section', className: 'section', id: 'skills',
     children: [
-      eyebrow('Capabilities'),
-      title('Skills & strengths'),
+      eyebrow(words.skills.eyebrow),
+      title(words.skills.title),
       Spawn({
         className: 'skills-grid',
         children: [
-          buildRadar(RADAR),
+          buildRadar(words),
           // The bars: NURVUS Progress (r4): the gradient fill, the top skill picked out, and the slide in the first time
-          // they are on screen (with less motion asked for, they are simply at their numbers).
+          // they are on screen (with less motion asked for, they are simply at their numbers). The percent is written
+          // the page's language's way (`locale`: "%100" in Turkish).
           Spawn({
             className: 'card skill-bars reveal d1',
-            children: SKILL_BARS.map((b) => Progress({ percent: b.value, size: 'large', label: b.label, showValue: true, fill: 'gradient', highlight: Boolean(b.max), slideIn: true })),
+            children: SKILL_BARS.map((b) => Progress({ percent: b.value, size: 'large', label: words.skills.bars[b.key], showValue: true, fill: 'gradient', highlight: Boolean(b.max), slideIn: true, locale: words.lang })),
           }),
         ],
       }),
@@ -355,51 +362,57 @@ const buildSkills = () =>
     ],
   });
 
-const buildExperience = () =>
+const buildExperience = (words) =>
   Spawn({
     tag: 'section', className: 'section', id: 'career',
     children: [
-      eyebrow('Career'),
-      title('Where I\u2019ve worked'),
+      eyebrow(words.career.eyebrow),
+      title(words.career.title),
       Spawn({
         className: 'timeline',
-        children: EXPERIENCE.map((x, i) =>
-          Spawn({
+        children: EXPERIENCE.map((x, i) => {
+          const job = words.career.jobs[x.key];
+          return Spawn({
             className: `card xp reveal${i % 2 ? ' d1' : ''}`,
             children: [
-              Spawn({ className: 'xp-when', children: [x.when, Spawn({ tag: 'span', className: 'where', children: x.where })] }),
+              Spawn({ className: 'xp-when', children: [`${x.from} \u2014 ${x.to ?? words.career.present}`, Spawn({ tag: 'span', className: 'where', children: job.where })] }),
               Spawn({
                 children: [
-                  Spawn({ tag: 'h3', className: 'xp-role', children: x.role }),
+                  Spawn({ tag: 'h3', className: 'xp-role', children: job.role }),
                   Spawn({ tag: 'span', className: 'xp-co', children: x.co }),
-                  Spawn({ tag: 'p', className: 'xp-desc', children: x.desc }),
-                  tagCloud(x.tags),
+                  Spawn({ tag: 'p', className: 'xp-desc', children: job.desc }),
+                  tagCloud(job.tags),
                 ],
               }),
             ],
-          }),
-        ),
+          });
+        }),
       }),
     ],
   });
 
-const buildProjects = () =>
+const buildProjects = (words) =>
   Spawn({
     tag: 'section', className: 'section', id: 'projects',
     children: [
-      eyebrow('Projects'),
-      title('Things I\u2019ve been building'),
+      eyebrow(words.projects.eyebrow),
+      title(words.projects.title),
       Spawn({
         className: 'projects',
         children: PROJECTS.map((p, i) => {
-          const out = (href, text, cls, label) => Spawn({ tag: 'a', className: cls, href, target: '_blank', rel: 'noopener', ...(label ? { 'aria-label': label } : {}), children: text });
+          const own = words.projects.items[p.key];
           // "↗ Launch" and GitHub: NURVUS Buttons, small and round (r4); GitHub is the quiet one.
           const button = (href, text, type, label, className) => Button({ href, target: '_blank', rel: 'noopener', size: 'small', shape: 'round', type, 'aria-label': label, className, children: text });
           const picture = p.pic
-            ? Spawn({ className: 'pcard-pic', children: Spawn({ tag: 'img', src: p.pic, alt: `${p.name}: its home page`, loading: 'lazy', width: 1000, height: 625 }) })
+            ? Spawn({ className: 'pcard-pic', children: Spawn({ tag: 'img', src: p.pic, alt: words.projects.pictureAlt(p.name), loading: 'lazy', width: 1000, height: 625 }) })
             : p.ascii
-              ? Spawn({ className: 'pcard-pic pcard-ascii', role: 'img', 'aria-label': p.asciiLabel, children: Spawn({ tag: 'pre', 'aria-hidden': 'true', children: p.ascii }) })
+              ? Spawn({ className: 'pcard-pic pcard-ascii', role: 'img', 'aria-label': own.pictureLabel, children: Spawn({ tag: 'pre', 'aria-hidden': 'true', children: p.ascii }) })
               : Spawn({ className: 'pcard-pic pcard-code', 'aria-hidden': 'true', children: Spawn({ tag: 'pre', children: p.code }) });
+          // The badges: NURVUS Tags (r4), "Live" in the success colour. The "npm" badge is the npm link (John, 19 Dec
+          // 2026, picked "B · Two at most": no npm button, so no card's buttons wrap to a second row). A year is a year.
+          const badge = (b) => (b === 'npm'
+            ? out(p.npm, Tag({ children: 'npm \u2197' }), 'tag-link', words.projects.npmLabel(p.name))
+            : Tag({ tone: b === 'live' ? 'success' : 'neutral', children: typeof b === 'number' ? String(b) : words.projects.badges[b] }));
           return Spawn({
             tag: 'article', className: `card pcard reveal d${i % 3}`,
             children: [
@@ -409,24 +422,20 @@ const buildProjects = () =>
                 children: [
                   Spawn({ className: 'pcard-head', children: [
                     Spawn({ tag: 'h3', className: 'pcard-name', children: out(p.url, p.name, '') }),
-                    // The badges: NURVUS Tags (r4), "Live" in the success colour. The "npm" badge is the npm link (John,
-                    // 19 Dec 2026, picked "B · Two at most": no npm button, so no card's buttons wrap to a second row).
-                    Spawn({ className: 'pcard-badges', children: p.badges.map(([t, k]) => (t === 'npm' && p.npm
-                      ? out(p.npm, Tag({ children: 'npm \u2197' }), 'tag-link', `${p.name} on npm`)
-                      : Tag({ tone: k === 'live' ? 'success' : 'neutral', children: t }))) }),
+                    Spawn({ className: 'pcard-badges', children: p.badges.map(badge) }),
                   ] }),
-                  Spawn({ tag: 'p', className: 'pcard-line', children: p.line }),
-                  p.credit && Spawn({ tag: 'p', className: 'pcard-credit', children: [p.credit.before, out(p.credit.href, p.credit.name, 'inline-link'), p.credit.after] }),
+                  Spawn({ tag: 'p', className: 'pcard-line', children: own.line }),
+                  p.withKamil && Spawn({ tag: 'p', className: 'pcard-credit', children: line(words.projects.builtWithKamil) }),
                   // The stack words: NURVUS Tag, code (r4), still a list "Built with" for screen readers.
-                  Spawn({ tag: 'ul', className: 'pcard-stack', 'aria-label': 'Built with', children: p.stack.map((s) => Spawn({ tag: 'li', children: Tag({ variant: 'code', children: s }) })) }),
-                  p.proof && Spawn({ tag: 'dl', className: 'pcard-proof', children: p.proof.map(([n, l]) => Spawn({ children: [Spawn({ tag: 'dt', children: n }), Spawn({ tag: 'dd', children: l })] })) }),
+                  Spawn({ tag: 'ul', className: 'pcard-stack', 'aria-label': words.projects.builtWith, children: p.stack.map((s) => Spawn({ tag: 'li', children: Tag({ variant: 'code', children: s }) })) }),
+                  own.proof && Spawn({ tag: 'dl', className: 'pcard-proof', children: own.proof.map(([n, l]) => Spawn({ children: [Spawn({ tag: 'dt', children: n }), Spawn({ tag: 'dd', children: l })] })) }),
                   Spawn({
                     className: 'pcard-links',
                     // John, 19 Dec 2026: the blue button just says "↗ Launch" (the domain on the button is parked), and
                     // GitHub is the same quiet button at the right edge on every card, whether or not there is a site.
                     children: [
-                      p.site && button(p.url, '\u2197 Launch', 'primary', `Launch ${p.site}`),
-                      (p.repo || !p.site) && button(p.repo || p.url, 'GitHub', 'secondary', `${p.name} on GitHub`, 'pcard-github'),
+                      p.site && button(p.url, words.projects.launch, 'primary', words.projects.launchLabel(p.site)),
+                      (p.repo || !p.site) && button(p.repo || p.url, 'GitHub', 'secondary', words.projects.githubLabel(p.name), 'pcard-github'),
                     ].filter(Boolean),
                   }),
                 ].filter(Boolean),
@@ -438,32 +447,24 @@ const buildProjects = () =>
     ],
   });
 
-const buildFooter = () =>
+const buildFooter = (words) =>
   Spawn({
     tag: 'footer', className: 'footer reveal', id: 'contact',
     children: [
-      eyebrow('Get in touch'),
-      Spawn({ tag: 'h2', children: 'Let\u2019s build something delightful' }),
-      Spawn({ tag: 'p', children: ['Recruiting or collaborating? Use ', Spawn({ tag: 'span', className: 'hashtag', children: '#itsforreal' }), ' in the subject line to grab my attention \u2014 I\u2019d love to hear what you\u2019re working on.'] }),
+      eyebrow(words.contact.eyebrow),
+      Spawn({ tag: 'h2', children: words.contact.title }),
+      Spawn({ tag: 'p', children: line(words.contact.line) }),
       Spawn({ className: 'footer-actions', children: linkButtons() }),
       Spawn({
         tag: 'p', className: 'footer-note',
         children: [
-          '\u00A9 ' + new Date().getFullYear() + ' John Yagiz',
-          Spawn({
-            tag: 'span', className: 'footer-craft',
-            children: [
-              'Crafted with ',
-              Spawn({ tag: 'a', className: 'inline-link', href: 'https://github.com/kwehhh/Respawn', target: '_blank', rel: 'noopener', children: 'Respawn' }),
-              ' on a ',
-              Spawn({ tag: 'a', className: 'inline-link', href: 'https://codepen.io/Arti-Gagarin/pen/RNojrjK', target: '_blank', rel: 'noopener', children: 'particle backdrop' }),
-              '.',
-            ],
-          }),
+          `\u00A9 ${new Date().getFullYear()} ${words.name}`,
+          Spawn({ tag: 'span', className: 'footer-craft', children: line(words.contact.crafted) }),
           Spawn({
             tag: 'span', className: 'footer-privacy',
-            // One word, the page says the rest (John, 17 Dec 2026: "what about just Privacy? ... that would be way more clean").
-            children: Spawn({ tag: 'a', className: 'inline-link', href: '/privacy/', children: 'Privacy' }),
+            // One word, the page says the rest (John, 17 Dec 2026: "what about just Privacy? ... that would be way more
+            // clean"). The privacy page is in English only (John's 4B): another language's link says so, and hreflang.
+            children: Spawn({ tag: 'a', className: 'inline-link', href: '/privacy/', ...(words.lang === 'en' ? {} : { hreflang: 'en' }), children: words.contact.privacy }),
           }),
         ],
       }),
@@ -474,52 +475,54 @@ const buildFooter = () =>
 /* Mount                                                              */
 /* ------------------------------------------------------------------ */
 
-Spawn({
-  parentEl: document.body,
-  className: 'page',
-  children: [
-    buildHero(),
-    buildAbout(),
-    buildStats(),
-    buildSkills(),
-    buildExperience(),
-    buildProjects(),
-    buildFooter(),
-  ],
-});
+/** Draws the home page in the language of `words` (i18n/<language>.js) into document.body, and starts its motion. */
+export default function drawPage(words) {
+  Spawn({
+    parentEl: document.body,
+    className: 'page',
+    children: [
+      buildSwitcher(words),
+      buildHero(words),
+      buildAbout(words),
+      buildStats(words),
+      buildSkills(words),
+      buildExperience(words),
+      buildProjects(words),
+      buildFooter(words),
+    ].filter(Boolean),
+  });
 
-/* ------------------------------------------------------------------ */
-/* Animations: scroll reveal + count-up                               */
-/* ------------------------------------------------------------------ */
+  // Animations: scroll reveal + count-up (numbers written the page's language's way).
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const animateCount = (el) => {
-  const target = parseInt(el.getAttribute('data-to'), 10) || 0;
-  if (reduceMotion) { el.textContent = target.toLocaleString(); return; }
-  const duration = 1400;
-  const start = performance.now();
-  const tick = (now) => {
-    const t = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = Math.round(target * eased).toLocaleString();
-    if (t < 1) requestAnimationFrame(tick);
+  const animateCount = (el) => {
+    const target = parseInt(el.getAttribute('data-to'), 10) || 0;
+    if (reduceMotion) { el.textContent = target.toLocaleString(words.lang); return; }
+    const duration = 1400;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased).toLocaleString(words.lang);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
-};
 
-const revealObserver = new IntersectionObserver(
-  (entries, obs) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('in');
-      entry.target.querySelectorAll('.count').forEach((c) => {
-        if (!c.dataset.done) { c.dataset.done = '1'; animateCount(c); }
+  const revealObserver = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        entry.target.querySelectorAll('.count').forEach((c) => {
+          if (!c.dataset.done) { c.dataset.done = '1'; animateCount(c); }
+        });
+        obs.unobserve(entry.target);
       });
-      obs.unobserve(entry.target);
-    });
-  },
-  { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
-);
+    },
+    { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
+  );
 
-document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+}

@@ -1,6 +1,7 @@
 /**
  * Checks dist/ after `npm run build`: every page is there, and every file a built page, stylesheet or script names
- * is there too.
+ * is there too. The home page in each language the build made (/ja/, /tr/; vite.config.mjs) says which language it
+ * is, its own address, and every language's, the same on each.
  *
  * A missing file doesn't fail loudly once deployed: the site answers an unknown address with index.html, so a missing
  * script arrives as HTML, the browser refuses it, and the page draws nothing. Hence this check before every deploy.
@@ -9,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DIST = path.join(__dirname, 'dist');
+const SITE = 'https://johnyagiz.dev';
 const PAGES = ['index.html', 'privacy/index.html', 'cv-timeline.html'];
 
 if (!fs.existsSync(DIST)) {
@@ -58,6 +60,32 @@ function checkJs(js, from) {
   }
 }
 
+// The languages the build made: the English home page lists them for search engines (hreflang), or only English.
+const alternatesIn = (html) =>
+  [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, code, href]) => `${code} ${href}`);
+const HOME = fs.existsSync(path.join(DIST, 'index.html')) ? read('index.html') : '';
+const ALTERNATES = alternatesIn(HOME);
+const LANGUAGES = ALTERNATES.length
+  ? ALTERNATES.filter((line) => !line.startsWith('x-default ')).map((line) => {
+    const [code, href] = line.split(' ');
+    return { code, path: href.startsWith(SITE) ? href.slice(SITE.length) : href };
+  })
+  : [{ code: 'en', path: '/' }];
+const homes = LANGUAGES.map(({ code, path: at }) => ({ code, at, page: `${at.slice(1)}index.html` }));
+for (const { page } of homes) if (!PAGES.includes(page)) PAGES.push(page);
+
+const wrong = [];
+for (const { code, at, page } of homes) {
+  if (!fs.existsSync(path.join(DIST, page))) continue; // listed as missing below
+  const html = read(page);
+  const lang = (html.match(/<html\b[^>]*\slang="([^"]+)"/) || [])[1];
+  const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  if (lang !== code) wrong.push(`${page} says <html lang="${lang}">, not "${code}"`);
+  if (canonical !== `${SITE}${at}`) wrong.push(`${page}'s address (rel=canonical) is ${canonical}, not ${SITE}${at}`);
+  if (alternatesIn(html).join(', ') !== ALTERNATES.join(', ')) wrong.push(`${page} lists other languages than the English page does (hreflang)`);
+}
+if (LANGUAGES.length > 1 && !ALTERNATES.includes(`x-default ${SITE}/`)) wrong.push('index.html has no x-default (hreflang) for English');
+
 for (const page of PAGES) {
   if (!fs.existsSync(path.join(DIST, page))) {
     missing.set(page, 'the list of pages');
@@ -76,6 +104,11 @@ for (const page of PAGES) {
   for (const [, ref] of html.matchAll(/\sstyle\s*=\s*"[^"]*url\(\s*['"]?([^'")]+)/gi)) need(ref, page);
 }
 
+if (wrong.length) {
+  console.error(`Verify failed: the home pages' languages don't add up:\n${wrong.map((line) => `  - ${line}`).join('\n')}`);
+  process.exit(1);
+}
+
 if (missing.size) {
   console.error(
     'Verify failed: files the built site names are missing from dist/:\n' +
@@ -84,4 +117,4 @@ if (missing.size) {
   process.exit(1);
 }
 
-console.log(`Verify OK: ${PAGES.length} pages, ${checked.size} files they name, all in dist/.`);
+console.log(`Verify OK: ${PAGES.length} pages (the home page in ${LANGUAGES.map(({ code }) => code).join(', ')}), ${checked.size} files they name, all in dist/.`);

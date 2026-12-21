@@ -12,10 +12,12 @@
     "preinstall": "node ./precheck.js",
     "dev": "vite",
     "build": "vite build",
+    "build:drafts": "vite build --mode drafts",
     "preview": "vite preview",
     "verify": "node ./precheck.js && node ./verify.js",
     "check": "playwright test",
     "verify:all": "npm run build && npm run verify && npm run check",
+    "verify:all:drafts": "npm run build:drafts && npm run verify && npm run check",
     "start": "vite"
   },
   "repository": {
