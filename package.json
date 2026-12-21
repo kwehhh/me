@@ -14,6 +14,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "verify": "node ./precheck.js && node ./verify.js",
+    "check": "playwright test",
+    "verify:all": "npm run build && npm run verify && npm run check",
     "start": "vite"
   },
   "repository": {
@@ -27,6 +29,7 @@
   },
   "homepage": "https://github.com/UnfocusedDrive/cv#readme",
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "esbuild": "^0.28.2",
     "vite": "^8.4.5"
   }
