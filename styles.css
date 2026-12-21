@@ -16,7 +16,7 @@
    copies in styles.tokyo.css until 20 Dec 2026 (John picked Tokyo Neon on the localhost test, r2: "neon2" + Middle).
    Since 21 Dec 2026 this file also holds what styles.tokyo.css and styles.tokyo-mix.css added (the glow behind the
    page, the gradient titles, the mono labels, the solid cards, the links and footer lines): the home and privacy pages
-   load this file alone. Those two files stay for the July preview pages (index-tokyo*.html). */
+   load this file alone (the two Tokyo files and their July preview pages were removed the same day). */
 :root {
   --bg-from: var(--nv-bg);
   --bg-to: var(--nv-bg-alt);
@@ -54,10 +54,6 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-
-/* index.js's layer for the old particleground backdrop: only the July preview A draws in it (styles.tokyo.css). The
-   moving backdrop here is particles-plexus.js's own canvas. */
-.particles { display: none; }
 
 .page {
   position: relative;

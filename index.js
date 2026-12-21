@@ -474,8 +474,6 @@ const buildFooter = () =>
 /* Mount                                                              */
 /* ------------------------------------------------------------------ */
 
-const particlesEl = Spawn({ parentEl: document.body, className: 'particles' });
-
 Spawn({
   parentEl: document.body,
   className: 'page',
@@ -489,19 +487,6 @@ Spawn({
     buildFooter(),
   ],
 });
-
-/* ------------------------------------------------------------------ */
-/* Particle background                                                */
-/* ------------------------------------------------------------------ */
-
-if (typeof window.particleground === 'function') {
-  window.particleground(particlesEl, {
-    dotColor: '#5cbdaa',
-    lineColor: '#43a390',
-    density: 12000,
-    parallaxMultiplier: 7,
-  });
-}
 
 /* ------------------------------------------------------------------ */
 /* Animations: scroll reveal + count-up                               */
