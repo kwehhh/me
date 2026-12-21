@@ -276,16 +276,8 @@ body {
 /* The tech words under them: NURVUS Tag, large (r4), 8 apart. */
 .skill-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
 
-/* A career card's words (the site's own). */
-.tag-cloud { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
-.xp-tag {
-  font-size: 0.8rem;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--nv-text) 7%, transparent);
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-}
+/* A career card's words: NURVUS Tag, large, 8 apart, like the skills row (John's 7A). */
+.tag-cloud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 
 /* ---------- Experience timeline ---------- */
 .timeline { display: flex; flex-direction: column; gap: 24px; }

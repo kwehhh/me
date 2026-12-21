@@ -225,11 +225,11 @@ const linkButtons = () => [
   Button({ href: LINKS.linkedin, target: '_blank', rel: 'noopener', size: 'large', shape: 'round', type: 'secondary', children: [icon(ICON.linkedin, 'brand-ico'), 'LinkedIn'] }),
 ];
 
-// A career card's words: the site's own (r4 kept the career cards as they are). Not .tag: that is NURVUS Tag's class.
+// A career card's words: NURVUS Tag, large, like the skills row (John's 7A, 21 Dec 2026: one look for every tech word).
 const tagCloud = (tags) =>
   Spawn({
     className: 'tag-cloud',
-    children: tags.map((t) => Spawn({ tag: 'span', className: 'xp-tag', children: t })),
+    children: tags.map((t) => Tag({ size: 'large', children: t })),
   });
 
 /* ------------------------------------------------------------------ */
