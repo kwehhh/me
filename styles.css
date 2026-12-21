@@ -86,18 +86,19 @@ body {
 }
 
 /* ---------- Reveal-on-scroll ---------- */
+/* The slide is `translate`, not `transform`, so a card's own hover lift (transform) never replaces it. */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  translate: 0 28px;
+  transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.reveal.in { opacity: 1; transform: none; }
+.reveal.in { opacity: 1; translate: none; }
 .reveal.d1 { transition-delay: 0.08s; }
 .reveal.d2 { transition-delay: 0.16s; }
 .reveal.d3 { transition-delay: 0.24s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal { opacity: 1; translate: none; transition: none; }
   html { scroll-behavior: auto; }
 }
 
@@ -308,7 +309,11 @@ body {
    stack words, numbers, buttons). A part shorter than its neighbours leaves room under itself, so names, lines, stack
    words, numbers and buttons each start on one line. The gap between rows is the card's own margin, as a subgrid's row
    gap would also open between its tracks. */
-.pcard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; overflow: hidden; transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+.pcard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; overflow: hidden;
+  /* The fade-in every card has (.reveal), plus the hover lift; the delays stagger only the fade-in. */
+  transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+.pcard.reveal.d1 { transition-delay: 0.08s, 0.08s, 0s, 0s, 0s; }
+.pcard.reveal.d2 { transition-delay: 0.16s, 0.16s, 0s, 0s, 0s; }
 .pcard:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
 .pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: var(--nv-bg); overflow: hidden; }
 .pcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
