@@ -173,7 +173,7 @@ export default {
 
   contact: {
     eyebrow: 'Get in touch',
-    title: 'Let’s build something delightful',
+    title: 'Let’s build something together',
     line: ['Recruiting or collaborating? Use ', { hashtag: '#itsforreal' }, ' in the subject line to grab my attention — I’d love to hear what you’re working on.'],
     crafted: ['Crafted with ', { link: 'respawn', text: 'Respawn' }, ' on a ', { link: 'backdrop', text: 'particle backdrop' }, '.'],
     /** The link to the privacy page (it is in English only: John's 4B). */

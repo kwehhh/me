@@ -162,7 +162,7 @@ export default {
 
   contact: {
     eyebrow: 'İletişim',
-    title: 'Birlikte keyifli bir şeyler yapalım',
+    title: 'Birlikte bir şeyler yapalım',
     line: ['İşe alım mı, iş birliği mi? Dikkatimi çekmek için konu satırına ', { hashtag: '#itsforreal' }, ' yazın; üzerinde çalıştığınız şeyi duymayı çok isterim.'],
     crafted: [{ link: 'respawn', text: 'Respawn' }, ' ile bir ', { link: 'backdrop', text: 'parçacık arka planı' }, ' üzerinde hazırlandı.'],
     privacy: 'Gizlilik (İngilizce)',

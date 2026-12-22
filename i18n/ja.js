@@ -163,7 +163,7 @@ export default {
 
   contact: {
     eyebrow: 'お問い合わせ',
-    title: breaks('一緒に、|楽しいものを|作りましょう'),
+    title: breaks('一緒に、|何かを|作りましょう'),
     line: ['採用やコラボのご相談、大歓迎です。件名に ', { hashtag: '#itsforreal' }, ' と入れていただくと、すぐに気づけます。どんなことに取り組んでいるのか、ぜひ聞かせてください。'],
     crafted: [{ link: 'respawn', text: 'Respawn' }, ' で制作。背景は', { link: 'backdrop', text: 'パーティクルのアニメーション' }, 'です。'],
     privacy: 'プライバシー（英語）',
