@@ -10,8 +10,15 @@
   "scripts": {
     "precheck": "node ./precheck.js",
     "preinstall": "node ./precheck.js",
+    "dev": "vite",
+    "build": "vite build",
+    "build:drafts": "vite build --mode drafts",
+    "preview": "vite preview",
     "verify": "node ./precheck.js && node ./verify.js",
-    "start": "python3 -m http.server 4173"
+    "check": "playwright test",
+    "verify:all": "npm run build && npm run verify && npm run check",
+    "verify:all:drafts": "npm run build:drafts && npm run verify && npm run check",
+    "start": "vite"
   },
   "repository": {
     "type": "git",
@@ -23,8 +30,9 @@
     "url": "https://github.com/UnfocusedDrive/cv/issues"
   },
   "homepage": "https://github.com/UnfocusedDrive/cv#readme",
-  "dependencies": {
-    "@nurvus/spawn": "git+https://github.com/UnfocusedDrive/Spawn.git#master",
-    "particleground": "git+https://github.com/UnfocusedDrive/particleground.git#master"
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.5"
   }
 }

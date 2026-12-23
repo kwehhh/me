@@ -1,18 +1,46 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="tokyo-neon">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="John Yagiz — Senior Front-End Engineer specializing in design systems and data visualization." />
     <title>John Yagiz · Senior Front-End Engineer</title>
-    <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="styles.tokyo.css" />
-    <link rel="stylesheet" href="styles.tokyo-mix.css" />
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- NURVUS: its CSS, the Tokyo Neon theme, and every script its parts import, fetched at once (vendor/nurvus/VERSION) -->
+    <link rel="stylesheet" href="/vendor/nurvus/nurvus.css" />
+    <link rel="stylesheet" href="/vendor/nurvus/themes/tokyo-neon.css" />
+    <link rel="modulepreload" href="/vendor/nurvus/nurvus.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Button.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/lib/classnames.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/constants.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/spawn.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/update.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Icon.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/icons.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/components/Button/metrics.json.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/components/Button/iconAlone.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/components/Button/iconLook.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/components/Button/holdDom.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/linkSpace.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Tag.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Progress.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/progress.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/components/Progress/behaviour.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/styles/motion.json.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/RadarChart.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/fieldId.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/radarChart.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/LanguageSwitcher.js" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <script src="particles-plexus.js"></script>
-    <script type="module" src="index.js"></script>
-    <script type="module" src="reading.js"></script>
+    <script type="module" src="/particles-plexus.js"></script>
+    <script type="module">
+      // The page, drawn in English. /ja/ and /tr/ are this page with their own words (vite.config.mjs).
+      import drawPage from '/index.js';
+      import words from '/i18n/en.js';
+      drawPage(words);
+    </script>
+    <script type="module" src="/reading.js"></script>
   </body>
 </html>

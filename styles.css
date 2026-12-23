@@ -10,24 +10,68 @@
   font-display: swap;
   src: url('fonts/InterVariable.woff2') format('woff2');
 }
+/* Inter's Latin Extended piece, for the letters the file above doesn't have: Turkish's ğ ş İ Ğ Ş (ı is in it already).
+   Under its own name, listed only where the words are Turkish (below), so other pages' fonts are exactly as before
+   (a second 'Inter' face, even never downloaded, moves WebKit's emoji by a fraction of a pixel), and downloaded only
+   for a page that uses one of these letters (unicode-range). Both files are @fontsource-variable/inter 5.3.1's (the
+   one above is its latin-wght-normal, byte for byte); the licence is fonts/OFL.txt. */
+@font-face {
+  font-family: 'Inter Latin Extended';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
+/* Colours: NURVUS Tokyo Neon roles (vendor/nurvus/themes/tokyo-neon.css, keyed on <html data-theme="tokyo-neon">).
+   The site keeps its own names so its rules read as before; each points at a role. These were the 1 Aug "Tokyo Night"
+   copies in styles.tokyo.css until 20 Dec 2026 (John picked Tokyo Neon on the localhost test, r2: "neon2" + Middle).
+   Since 21 Dec 2026 this file also holds what styles.tokyo.css and styles.tokyo-mix.css added (the glow behind the
+   page, the gradient titles, the mono labels, the solid cards, the links and footer lines): the home and privacy pages
+   load this file alone (the two Tokyo files and their July preview pages were removed the same day). */
 :root {
-  --bg-from: #a4508b;
-  --bg-to: #5f0a87;
-  --accent: #5cbdaa;
-  --accent-soft: #43a390;
-  --accent-warm: #ffd166;
-  --text: #f6f1fb;
-  --text-dim: rgba(246, 241, 251, 0.72);
-  --text-faint: rgba(246, 241, 251, 0.5);
-  --card: rgba(28, 12, 43, 0.45);
-  --card-strong: rgba(28, 12, 43, 0.66);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-bright: rgba(255, 255, 255, 0.22);
-  --shadow: 0 24px 60px rgba(20, 4, 40, 0.45);
+  --bg-from: var(--nv-bg);
+  --bg-to: var(--nv-bg-alt);
+  --accent: var(--nv-accent);
+  --text: var(--nv-text);
+  --text-dim: var(--nv-text-muted);
+  --text-faint: var(--nv-text-subtle);
+  --card: var(--nv-surface);
+  --border: var(--nv-border);
+  --border-bright: color-mix(in srgb, var(--nv-accent) 42%, transparent);
+  --shadow: 0 24px 60px rgba(6, 8, 22, 0.55);
   --radius: 18px;
   --maxw: 1080px;
   --font-body: 'Inter', system-ui, sans-serif;
+  /* The small labels' mono (eyebrows, dates, company names, numbers' labels, "scroll to explore"). */
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* Turkish (/tr/, and the privacy page's Turkish line): Inter with its Latin Extended piece. */
+:root:lang(tr), .privacy-note :lang(tr) {
+  --font-body: 'Inter', 'Inter Latin Extended', system-ui, sans-serif;
+  --nv-font-sans: "Inter Variable", "Inter", 'Inter Latin Extended', -apple-system, sans-serif;
+}
+.privacy-note :lang(tr) { font-family: var(--font-body); }
+
+/* Japanese (/ja/): the device's own Japanese font after Inter, nothing downloaded for it (John's 6A, 21 Dec 2026).
+   Inter still draws the Latin letters (John Yagiz, React); the kana and kanji come from the first of these the
+   device has: Hiragino on Apple devices, Noto Sans JP or Noto Sans CJK JP on Android and Linux, Yu Gothic or Meiryo on
+   Windows. NURVUS's parts read --nv-font-sans and --nv-font-mono. */
+:root:lang(ja) {
+  --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo;
+  --font-body: 'Inter', var(--jp), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, var(--jp), monospace;
+  --nv-font-sans: "Inter Variable", "Inter", var(--jp), -apple-system, sans-serif;
+  --nv-font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, var(--jp), monospace;
+}
+/* Japanese has no spaces, so a browser may break a line between any two characters, even mid-word. Headings and short
+   labels break only where i18n/ja.js marks a break (between phrases), or anywhere if a phrase is wider than the line. */
+:lang(ja) :is(h1, h2, h3, .hero-role, .hero-pitch, .about-greeting, .section-eyebrow, .stat-label, .xp-when, .xp-role, .pcard-proof dd, .radar-chart-label) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 * { box-sizing: border-box; }
@@ -39,21 +83,15 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background-color: var(--bg-from);
-  background-image: linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 74%);
+  /* A neon glow at the top right, a faint aqua one at the top left, over the navy gradient. */
+  background-image:
+    radial-gradient(1100px 640px at 80% -8%, color-mix(in srgb, var(--nv-accent-fill) 20%, transparent), transparent 60%),
+    radial-gradient(820px 560px at 6% 6%, color-mix(in srgb, var(--nv-chart-3) 6%, transparent), transparent 55%),
+    linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 78%);
   background-attachment: fixed;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-}
-
-/* Fixed particle layer behind everything */
-.particles {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
 }
 
 .page {
@@ -61,41 +99,52 @@ body {
   z-index: 1;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 0 24px 96px;
+  /* The page ends 64 under its last line (John's 1B: 64 is hero and page-level whitespace). */
+  padding: 0 24px 64px;
 }
 
 /* ---------- Section scaffolding ---------- */
-.section { padding: 84px 0 8px; }
+/* Spacing: NURVUS steps (0 4 8 12 16 24 32 48 64), plain px (John's answers 21 Dec 2026: 1B 2A 3A 4A 5A 6B 8A + the
+   settled list). 1B, tried on his phone ("OK spacing looks good on phone . lets commit to thes."): 48 between sections
+   (NURVUS's "large section break"), the hero → About and projects → "Get in touch" too; 64 at the hero's top and the
+   page's end. Each section's 48 is above it and nothing below, so every gap is exactly 48. */
+.section { padding: 48px 0 0; }
 .section-eyebrow {
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.72rem;
   color: var(--accent);
-  margin: 0 0 10px;
+  margin: 0 0 12px;
 }
 .section-title {
   font-family: var(--font-body);
   font-weight: 800;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   line-height: 1.1;
+  /* Electric titles: text to accent. */
+  background: linear-gradient(92deg, var(--nv-text) 0%, color-mix(in srgb, var(--nv-text) 50%, var(--nv-accent)) 60%, var(--nv-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ---------- Reveal-on-scroll ---------- */
+/* The slide is `translate`, not `transform`, so a card's own hover lift (transform) never replaces it. */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  translate: 0 28px;
+  transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.reveal.in { opacity: 1; transform: none; }
+.reveal.in { opacity: 1; translate: none; }
 .reveal.d1 { transition-delay: 0.08s; }
 .reveal.d2 { transition-delay: 0.16s; }
 .reveal.d3 { transition-delay: 0.24s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal { opacity: 1; translate: none; transition: none; }
   html { scroll-behavior: auto; }
 }
 
@@ -107,7 +156,9 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 96px 0 48px;
+  /* 64 at the top (John's 1B). The hero is at least one screen tall and centres its block, so the top only shows in
+     full when the block is taller than the screen (small phones); otherwise it moves the block, not the page. */
+  padding: 64px 0 48px;
 }
 .hero-avatar {
   width: 168px;
@@ -115,8 +166,8 @@ body {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--border-bright);
-  box-shadow: var(--shadow), 0 0 0 8px rgba(92, 189, 170, 0.12);
-  margin-bottom: 28px;
+  box-shadow: var(--shadow), 0 0 0 8px color-mix(in srgb, var(--nv-accent) 12%, transparent);
+  margin-bottom: 24px;
   background: var(--card);
 }
 .hero-name {
@@ -131,8 +182,10 @@ body {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: clamp(1rem, 2.4vw, 1.35rem);
-  color: var(--accent);
-  margin: 0 0 20px;
+  /* Today's purple (John, r2: "this text is better as the current purple"), a hair lighter so it passes 4.5:1
+     on every screen (John's 5B, 20 Dec 2026): #7170F8 = Tokyo Neon's chart-1 with 11% of its accent. */
+  color: color-mix(in srgb, var(--nv-chart-1) 89%, var(--nv-accent));
+  margin: 0 0 24px;
 }
 .hero-pitch {
   max-width: 620px;
@@ -144,85 +197,77 @@ body {
 .hero-meta {
   font-size: 0.92rem;
   color: var(--text-faint);
-  margin: 0 0 30px;
+  margin: 0 0 32px;
 }
 .hero-actions {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
 }
 
 /* ---------- Buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  padding: 12px 22px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border-bright);
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+/* GitHub + LinkedIn are NURVUS Buttons (large, round; index.js linkButtons), as John approved them on the localhost test
+   (r4, 20 Dec 2026): NURVUS draws their size, colours and hover. Two things here are the site's own:
+   - the brand marks (NURVUS has no brand icons), 20px like a large Button's own icon;
+   - the glow under the main one (John: "the glow for my site only"): today's, on NURVUS steps, without its 1px ring. */
+.brand-ico { display: inline-flex; width: 20px; height: 20px; }
+.brand-ico svg { width: 20px; height: 20px; }
+:is(.hero-actions, .footer-actions) .nurvus.button[data-type="primary"] {
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--nv-accent-fill) 35%, transparent);
 }
-.btn:hover {
-  transform: translateY(-2px);
-  background: #fff;
-  color: #5f0a87;
-  border-color: #fff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-}
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #07241f;
-}
-.btn-primary:hover { background: #fff; color: #07241f; border-color: #fff; }
-.btn .ico { width: 18px; height: 18px; display: inline-block; }
 
 /* scroll cue */
 .scroll-cue {
-  margin-top: 44px;
+  margin: 48px 0 12px;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-faint);
   animation: bob 2.2s ease-in-out infinite;
 }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+/* It stays still for people who ask for less motion (after the rule above, so it wins). */
+@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
 
 /* ---------- Generic card ---------- */
+/* Solid, a faint fade from surface-hover at the top to surface at the bottom (John, r2); the accent-fill edge when
+   pointed at. The blur no longer shows through the solid fill, but taking it out changes how browsers draw the cards
+   (their fades and shadows, by up to 43/255), so it stays until a change is meant to look different. */
 .card {
-  background: var(--card);
+  background: linear-gradient(180deg, var(--nv-surface-hover) 0%, var(--nv-surface) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
+.card:hover { border-color: var(--nv-accent-fill); }
 
 /* ---------- About ---------- */
 .about-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: 22px;
+  gap: 24px;
   align-items: stretch;
 }
+/* 32 on every side and the paragraphs 16 apart (John's 6B; the browser's own 1em paragraph margins used to add 17
+   at the top and bottom). */
 .about-text {
-  padding: 30px 32px;
+  padding: 32px;
   font-size: 1.08rem;
   line-height: 1.75;
   color: var(--text-dim);
 }
+.about-text p { margin: 0; }
+.about-text p + p { margin-top: 16px; }
+.about-greeting { font-size: 1.12rem; font-weight: 650; }
 .about-text strong { color: var(--text); font-weight: 600; }
 .about-wave { font-size: 1.5rem; }
 .about-aside {
-  padding: 28px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -230,7 +275,7 @@ body {
 }
 .fact { display: flex; gap: 12px; align-items: flex-start; }
 .fact .dot {
-  margin-top: 7px;
+  margin-top: 8px;
   flex: 0 0 auto;
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--accent);
@@ -243,10 +288,10 @@ body {
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  gap: 24px;
 }
 .stat {
-  padding: 26px 18px;
+  padding: 24px 16px;
   text-align: center;
 }
 .stat-num {
@@ -254,88 +299,53 @@ body {
   font-weight: 800;
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1;
-  color: #fff;
+  color: var(--nv-on-accent);
 }
 .stat-num .suffix { color: var(--accent); }
 .stat-label {
-  margin-top: 10px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--text-dim);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
 }
 
 /* ---------- Skills / radar ---------- */
 .skills-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  gap: 24px;
   align-items: center;
 }
-.radar-card {
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.radar-card svg { width: 100%; height: auto; max-width: 500px; overflow: visible; }
-.radar-axis-line { stroke: rgba(255,255,255,0.16); stroke-width: 1; }
-.radar-grid-ring { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 1; }
-.radar-shape {
-  fill: rgba(92, 189, 170, 0.28);
-  stroke: var(--accent);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  /* animated via stroke-dash + scale */
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.05);
-  opacity: 0;
-  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
-}
-.in .radar-shape { transform: scale(1); opacity: 1; }
-.radar-dot { fill: #fff; }
-.radar-dot.max { fill: var(--accent-warm); r: 6; filter: drop-shadow(0 0 8px var(--accent-warm)); }
-.radar-label { fill: var(--text-dim); font-size: 11px; font-family: var(--font-body); }
-.radar-label.max { fill: var(--accent-warm); font-weight: 700; }
-.radar-value { fill: var(--text-faint); font-size: 10px; font-family: var(--font-body); }
+/* The radar is NURVUS RadarChart (index.js; r4), as wide as the card lets it be: NURVUS draws its rings, shape, dots,
+   words and the star on the highest. */
+.radar-card { padding: 24px; display: flex; justify-content: center; }
+.radar-card > .nurvus { width: 100%; }
 
-.skill-bars { display: flex; flex-direction: column; gap: 16px; padding: 28px 30px; }
-.skill-bar .row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 7px; }
-.skill-bar .row .pct { color: var(--accent); font-weight: 600; }
-.skill-bar .track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
-.skill-bar .fill {
-  height: 100%; border-radius: 999px; width: 0;
-  background: linear-gradient(90deg, var(--accent-soft), var(--accent));
-  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.skill-bar.max .fill { background: linear-gradient(90deg, var(--accent), var(--accent-warm)); }
-.skill-bar.max .row .pct { color: var(--accent-warm); }
-.in .skill-bar .fill { width: var(--w); }
+/* The bars are NURVUS Progress (index.js; r4): NURVUS draws the track, the fills, the numbers and the slide. The glow
+   under the top one is the site's own (John's 3B). */
+.skill-bars { display: flex; flex-direction: column; gap: 16px; padding: 32px; }
+.skill-bars .nurvus.progress[data-highlight] .bar { box-shadow: 0 0 8px color-mix(in srgb, var(--nv-accent-fill) 50%, transparent); }
 
-.tag-cloud { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-.tag {
-  font-size: 0.8rem;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-}
+/* The tech words under them: NURVUS Tag, large (r4), 8 apart. */
+.skill-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+
+/* A career card's words: NURVUS Tag, large, 8 apart, like the skills row (John's 7A). */
+.tag-cloud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 
 /* ---------- Experience timeline ---------- */
-.timeline { display: flex; flex-direction: column; gap: 18px; }
+.timeline { display: flex; flex-direction: column; gap: 24px; }
 .xp {
-  padding: 24px 26px;
+  padding: 24px;
   display: grid;
   grid-template-columns: 170px 1fr;
-  gap: 20px;
+  gap: 24px;
 }
-.xp-when { color: var(--text-faint); font-size: 0.85rem; font-family: var(--font-body); font-weight: 600; }
+.xp-when { color: var(--accent); font-size: 0.85rem; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.14em; }
 .xp-when .where { display: block; color: var(--text-faint); font-weight: 400; margin-top: 4px; }
 .xp-role { font-family: var(--font-body); font-weight: 700; font-size: 1.12rem; margin: 0 0 4px; }
-.xp-co { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
+.xp-co { color: var(--nv-chart-3); font-family: var(--font-mono); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.14em; }
 .xp-desc { color: var(--text-dim); line-height: 1.6; font-size: 0.96rem; margin: 12px 0 0; }
-.xp .tag-cloud { margin-top: 14px; }
 
 /* ---------- Projects ---------- */
 /* "Proof" cards (John, 17 Dec 2026, picked from three on a localhost test card: "I like this one the BEST"): a picture,
@@ -351,59 +361,86 @@ body {
    stack words, numbers, buttons). A part shorter than its neighbours leaves room under itself, so names, lines, stack
    words, numbers and buttons each start on one line. The gap between rows is the card's own margin, as a subgrid's row
    gap would also open between its tracks. */
-.pcard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; overflow: hidden; transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
-.pcard:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
-.pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: #131422; overflow: hidden; }
+.pcard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 24px; overflow: hidden;
+  /* The fade-in every card has (.reveal), plus the hover lift; the delays stagger only the fade-in. */
+  transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+.pcard.reveal.d1 { transition-delay: 0.08s, 0.08s, 0s, 0s, 0s; }
+.pcard.reveal.d2 { transition-delay: 0.16s, 0.16s, 0s, 0s, 0s; }
+.pcard:hover { transform: translateY(-5px); box-shadow: var(--shadow), 0 0 0 1px var(--accent); }
+.pcard-pic { grid-row: 1; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--border); background: var(--nv-bg); overflow: hidden; }
 .pcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #c3c7de; white-space: pre; overflow: hidden; }
-.pcard-code { display: flex; align-items: center; padding: 0 22px; }
+.pcard-pic pre { margin: 0; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--nv-text-muted); white-space: pre; overflow: hidden; }
+.pcard-code { display: flex; align-items: center; padding: 0 24px; }
 .pcard-ascii { display: flex; align-items: center; justify-content: center; }
-.pcard-ascii pre { font-size: 11.5px; line-height: 1.25; color: #8A89FA; }
+.pcard-ascii pre { font-size: 11.5px; line-height: 1.25; color: var(--nv-accent); }
 .pcard-body { grid-row: 2 / span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 24px; }
 .pcard-body > * { align-self: start; }
 .pcard-head { grid-row: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pcard-name { margin: 0; font-family: var(--font-body); font-size: 18px; line-height: 24px; font-weight: 700; }
 .pcard-name a { color: inherit; text-decoration: none; }
-.pcard-name a:hover { color: #8A89FA; }
+.pcard-name a:hover { color: var(--nv-accent); }
+/* The badges are NURVUS Tags (r4). The npm one is a link around its Tag: corners like the Tag's for the focus ring, and
+   the accent border when pointed at or focused. */
 .pcard-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-.pcard-badge { font-size: 12px; line-height: 22px; font-weight: 600; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); }
-.pcard-badge.live { color: #9ece6a; border-color: #3f5a2c; }
-.pcard-badge.link { text-decoration: none; border-color: var(--border-bright); position: relative; z-index: 1; }
-.pcard-badge.link:hover, .pcard-badge.link:focus-visible { color: var(--text); border-color: #8A89FA; }
+.pcard-badges .tag-link { text-decoration: none; border-radius: 6px; }
+.pcard-badges .tag-link:hover .nurvus.tag, .pcard-badges .tag-link:focus-visible .nurvus.tag { border-color: var(--nv-accent); color: var(--nv-text); }
 .pcard-line { grid-row: 2; margin: 8px 0 0; color: var(--text-dim); font-size: 15px; line-height: 24px; }
 /* 12px above it (John, 17 Dec 2026: "double the vertical space before that message"). */
-.pcard-credit { grid-row: 3; margin: 12px 0 0; color: #8f95b6; font-size: 14px; line-height: 20px; }
+.pcard-credit { grid-row: 3; margin: 12px 0 0; color: var(--nv-text-subtle); font-size: 14px; line-height: 20px; }
+/* The stack words: NURVUS Tag, code (r4), each in a list item that is only as tall as its Tag. */
 .pcard-stack { grid-row: 4; display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; padding: 0; list-style: none; }
-.pcard-stack li { font: 600 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 4px 8px; border-radius: 6px; background: rgba(80, 79, 246, 0.12); color: #cfd3ff; }
+.pcard-stack li { display: flex; }
 .pcard-proof { grid-row: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
 /* 12 down, 8 across: three tiles across a 280px column are 88 wide, and 12 at the sides broke "ready-made" in two. */
-.pcard-proof > div { background: rgba(19, 20, 34, 0.55); border: 1px solid #242942; border-radius: 8px; padding: 12px 8px; }
+.pcard-proof > div { background: color-mix(in srgb, var(--nv-bg) 55%, transparent); border: 1px solid var(--nv-border); border-radius: 8px; padding: 12px 8px; }
 .pcard-proof dt { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--text); }
-.pcard-proof dd { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: #8f95b6; }
-/* "↗ Launch" at the left edge, GitHub (always the outline button) at the right edge. Two at most, so they never wrap. */
+.pcard-proof dd { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--nv-text-subtle); }
+/* "↗ Launch" at the left edge, GitHub (always the quiet one) at the right edge: NURVUS Buttons, small and round (r4).
+   Two at most, so they never wrap. */
 .pcard-links { grid-row: 6; display: flex; align-items: center; gap: 8px; padding-top: 24px; }
-.pcard-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; font-weight: 600; font-size: 14px; line-height: 20px; border-radius: 999px; border: 1px solid var(--border-bright); color: var(--text); text-decoration: none; }
-.pcard-btn:hover, .pcard-btn:focus-visible { border-color: #8A89FA; }
-.pcard-btn.primary { background: #504FF6; border-color: #504FF6; color: #fff; }
-.pcard-btn.primary:hover, .pcard-btn.primary:focus-visible { background: #6E6DF8; border-color: #8A89FA; }
-.pcard-btn.github { margin-left: auto; }
-.pcard a:focus-visible { outline: 2px solid #8A89FA; outline-offset: 2px; }
+.pcard-links .pcard-github { margin-left: auto; }
+.pcard a:focus-visible { outline: 2px solid var(--nv-accent); outline-offset: 2px; }
+
+/* ---------- Text links ---------- */
+/* In a line of text ("Respawn", "Kamil", "Privacy", the privacy page's links): accent, a thin underline. */
+.inline-link {
+  color: var(--nv-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--nv-accent) 40%, transparent);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.inline-link:hover { color: var(--nv-accent); border-bottom-color: var(--nv-accent); }
 
 /* ---------- Footer ---------- */
+/* 48 under the last project cards, like every gap between sections; nothing under "Privacy" but the page's 64. */
 .footer {
   text-align: center;
-  padding: 90px 0 12px;
+  padding: 48px 0 0;
 }
 .footer h2 {
   font-family: var(--font-body);
   font-weight: 800;
   font-size: clamp(1.8rem, 5vw, 2.8rem);
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
-.footer p { color: var(--text-dim); max-width: 480px; margin: 0 auto 26px; line-height: 1.6; }
+/* .footer p reaches the eyebrow and the © lines too, so each says its own space: the eyebrow's 12 (every eyebrow's), the
+   line → buttons 24, buttons → © 24 (John's 5A; it was a <br>'s 20, and .footer-note's 54 never applied). */
+.footer p { color: var(--text-dim); max-width: 480px; margin: 0 auto; line-height: 1.6; }
+.footer .section-eyebrow { margin-bottom: 12px; color: var(--accent); }
+.footer h2 + p { margin-bottom: 24px; }
 .hashtag { color: var(--accent); font-weight: 700; }
-.footer-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-.footer-note { margin-top: 54px; font-size: 0.8rem; color: var(--text-faint); }
+.footer-actions { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.footer-note { font-size: 0.8rem; }
+.footer .footer-note { margin-top: 24px; }
+/* "Crafted with…" and "Privacy", each on its own line under "© 2026". */
+.footer-craft { display: block; margin-top: 12px; }
+.footer-privacy { display: block; margin: 12px auto 0; max-width: 460px; line-height: 1.5; }
+
+/* ---------- Language switcher ---------- */
+/* NURVUS LanguageSwitcher (English · 日本語 · Türkçe) at the top right of the home page (John's 3A, 21 Dec 2026), its
+   right edge on the page's: 24 down and in on a desk, 16 on a phone (the phone frame). Only on a site built in more
+   than one language. */
+.lang-switch { position: absolute; top: 24px; right: 24px; z-index: 2; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
@@ -415,4 +452,7 @@ body {
   .stats, .projects { grid-template-columns: 1fr; }
   .xp { grid-template-columns: 1fr; gap: 8px; }
   .hero-avatar { width: 132px; height: 132px; }
+  /* NURVUS's phone frame (John's 8A). */
+  .page { padding-left: 16px; padding-right: 16px; }
+  .lang-switch { top: 16px; right: 16px; }
 }

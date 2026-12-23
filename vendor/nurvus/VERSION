@@ -1,0 +1,31 @@
+@nurvus/ui@0.1.0-alpha.1
+parts: Button, Tag, Progress, RadarChart, LanguageSwitcher
+themes: tokyo-neon
+theme API: no
+made by: nurvus-vendor --parts Button,Tag,Progress,RadarChart,LanguageSwitcher --theme tokyo-neon --out vendor/nurvus
+files:
+nurvus.js
+respawn/Button.js
+lib/classnames.js
+constants.js
+respawn/spawn.js
+respawn/update.js
+respawn/Icon.js
+icons.js
+components/Button/metrics.json.js
+components/Button/iconAlone.js
+components/Button/iconLook.js
+components/Button/holdDom.js
+linkSpace.js
+respawn/Tag.js
+respawn/Progress.js
+progress.js
+components/Progress/behaviour.js
+styles/motion.json.js
+respawn/RadarChart.js
+fieldId.js
+radarChart.js
+respawn/LanguageSwitcher.js
+nurvus.css
+themes/tokyo-neon.css
+VERSION

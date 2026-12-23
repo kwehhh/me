@@ -1,3 +1,11 @@
 # macOS Finder metadata
 .DS_Store
 **/.DS_Store
+
+# npm install, npm run build (Vite)
+node_modules/
+dist/
+
+# npm run check (Playwright)
+test-results/
+playwright-report/
