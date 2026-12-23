@@ -1,6 +1,8 @@
 // johnyagiz.dev in Turkish (/tr/): the same keys as i18n/en.js, which explains how the words are written.
 //
-// ⚠ DRAFT. Every word in this file is a draft (written by Claude, 21 Dec 2026) that no Turkish speaker has read yet.
+// ACCEPTED AS IS by John, 22 Dec 2026 ("yeah this looks good, accept as is", from the preview on this Mac), in place of
+// his 5A below: the words were written by Claude (21 Dec 2026) and his dad has not read them. The build
+// now makes this language. The review sheet stays, for a later read.
 // John's 5A: his dad checks it first; the review sheet, English beside each line, is
 // .ai-assist/repos/me-2026-12-20-nurvus-test/i18n-review/tr.md. Until `review.status` below says 'checked' (with who and
 // when), the build leaves Turkish out of the site (`npm run build`); `npm run build:drafts` builds it anyway, for
@@ -16,7 +18,7 @@
 
 export default {
   lang: 'tr',
-  review: { status: 'draft', draftedBy: 'Claude', draftedOn: '2026-12-21', checkBy: 'John’s dad (John’s 5A)', checkedBy: null, checkedOn: null },
+  review: { status: 'checked', draftedBy: 'Claude', draftedOn: '2026-12-21', checkBy: 'John’s dad (John’s 5A)', checkedBy: 'John (accepted as is, from the preview)', checkedOn: '2026-12-22' },
 
   head: {
     title: 'John Yağız · Kıdemli Front-End Mühendisi',
