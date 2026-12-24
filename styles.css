@@ -42,12 +42,32 @@
   --border: var(--nv-border);
   --border-bright: color-mix(in srgb, var(--nv-accent) 42%, transparent);
   --shadow: 0 24px 60px rgba(6, 8, 22, 0.55);
+  /* The two glows behind the page (body), and how strong. */
+  --glow-a: color-mix(in srgb, var(--nv-accent-fill) 20%, transparent);
+  --glow-b: color-mix(in srgb, var(--nv-chart-3) 6%, transparent);
   --radius: 18px;
   --maxw: 1080px;
   --font-body: 'Inter', system-ui, sans-serif;
   /* The small labels' mono (eyebrows, dates, company names, numbers' labels, "scroll to explore"). */
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
+
+/* Light (PREVIEW, 23 Dec 2026): NURVUS Apollo White (vendor/nurvus/themes/apollo-white.css), on <html
+   data-theme="apollo-white">. Every colour above is a NURVUS role, so the theme file recolours the page; these are the
+   few things that were written for a dark page:
+   - the cards' shadow, dark navy at 55%: a soft grey one;
+   - the glows behind the page: one faint blue one (chart-3 is orange in Apollo White);
+   - the big numbers, white (on-accent): the text colour;
+   - the company names, chart-3 (teal in Tokyo Neon, orange here): Apollo White's green, 4.86:1 on a card;
+   - the cards' fill, a fade from surface-hover: plain surface (the quiet grey text is 4.39:1 on surface-hover). */
+:root[data-theme="apollo-white"] {
+  --shadow: 0 12px 32px rgba(36, 41, 56, 0.08);
+  --glow-a: color-mix(in srgb, var(--nv-accent-fill) 7%, transparent);
+  --glow-b: transparent;
+}
+[data-theme="apollo-white"] .card { background: var(--nv-surface); }
+[data-theme="apollo-white"] .stat-num { color: var(--nv-text); }
+[data-theme="apollo-white"] .xp-co { color: var(--nv-success); }
 
 /* Turkish (/tr/, and the privacy page's Turkish line): Inter with its Latin Extended piece. */
 :root:lang(tr), .privacy-note :lang(tr) {
@@ -85,8 +105,8 @@ body {
   background-color: var(--bg-from);
   /* A neon glow at the top right, a faint aqua one at the top left, over the navy gradient. */
   background-image:
-    radial-gradient(1100px 640px at 80% -8%, color-mix(in srgb, var(--nv-accent-fill) 20%, transparent), transparent 60%),
-    radial-gradient(820px 560px at 6% 6%, color-mix(in srgb, var(--nv-chart-3) 6%, transparent), transparent 55%),
+    radial-gradient(1100px 640px at 80% -8%, var(--glow-a), transparent 60%),
+    radial-gradient(820px 560px at 6% 6%, var(--glow-b), transparent 55%),
     linear-gradient(326deg, var(--bg-from) 0%, var(--bg-to) 78%);
   background-attachment: fixed;
   min-height: 100vh;
@@ -442,6 +462,37 @@ body {
    than one language. */
 .lang-switch { position: absolute; top: 24px; right: 24px; z-index: 2; }
 
+/* ---------- The theme and particles buttons ---------- */
+/* Two small round NURVUS buttons, 8 apart, at the page's top left (John's A, 23 Dec 2026), opposite the languages.
+   Their middle is on the language switcher's: 32 tall against 24, so they start 4 higher. */
+.site-controls { display: flex; gap: 8px; align-items: center; }
+.site-controls-top { position: absolute; top: 20px; left: 24px; z-index: 2; }
+
+/* ---------- The bar that follows the page down ---------- */
+/* TRY-OUT (John, 23 Dec 2026). 56 tall, the page's own width and side padding, nearly solid (92%) with a blur so the page
+   only hints under it. Away, it sits above the screen; index.js adds .is-shown once the hero's buttons have scrolled off.
+   At its end: GitHub and LinkedIn (32 round, marks 16), then 16, then the theme and particles buttons; 8 inside each pair. */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: 56px;
+  background: color-mix(in srgb, var(--bg-from) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nv-border);
+  transform: translateY(-100%); visibility: hidden;
+  transition: transform 0.24s ease, visibility 0s 0.24s;
+}
+.top-bar.is-shown { transform: none; visibility: visible; transition: transform 0.24s ease; }
+.top-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+.top-bar-me { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); font-weight: 700; text-decoration: none; }
+.top-bar-me img { width: 32px; height: 32px; border-radius: 50%; }
+.top-bar-end { display: flex; align-items: center; gap: 16px; }
+.top-bar-links { display: flex; gap: 8px; }
+.top-bar-link.top-bar-link { width: 32px; padding: 0; justify-content: center; }
+.top-bar-link .brand-ico, .top-bar-link .brand-ico svg { width: 16px; height: 16px; }
+[data-header="off"] .top-bar { display: none; }
+@media (prefers-reduced-motion: reduce) { .top-bar, .top-bar.is-shown { transition: none; } }
+/* A link to a part of the page stops under the bar, not behind it. */
+html { scroll-padding-top: 72px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .about-grid, .skills-grid { grid-template-columns: 1fr; }
@@ -455,4 +506,6 @@ body {
   /* NURVUS's phone frame (John's 8A). */
   .page { padding-left: 16px; padding-right: 16px; }
   .lang-switch { top: 16px; right: 16px; }
+  .site-controls-top { top: 12px; left: 16px; }
+  .top-bar-inner { padding: 0 16px; }
 }

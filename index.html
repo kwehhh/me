@@ -5,10 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="John Yagiz — Senior Front-End Engineer specializing in design systems and data visualization." />
     <title>John Yagiz · Senior Front-End Engineer</title>
+    <script>
+      // The theme follows the device (John's 3A, 23 Dec 2026): set to light it gets NURVUS Apollo White, set to dark
+      // Tokyo Neon, and it changes with the device. The home page's sun/moon button switches it for the visit: it puts
+      // ?theme=light or ?theme=dark in the address, which forces one, and the site's links keep it. The particles are off
+      // in light and on in dark until the home page's sparkles button says otherwise; that choice rides the same way:
+      // ?plexus=on or ?plexus=off. Nothing is stored on the device.
+      (function () {
+        var root = document.documentElement, q = new URLSearchParams(location.search);
+        var forced = /^(light|dark)$/.test(q.get('theme')) ? q.get('theme') : null;
+        // TRY-OUT (23 Dec 2026): ?header=off hides the bar that follows the page down, to compare.
+        if (q.get('header') === 'off') root.setAttribute('data-header', 'off');
+        var device = window.matchMedia('(prefers-color-scheme: light)');
+        var draw = function () {
+          root.setAttribute('data-theme', (forced ? forced === 'light' : device.matches) ? 'apollo-white' : 'tokyo-neon');
+        };
+        draw();
+        if (device.addEventListener) device.addEventListener('change', draw);
+        if (/^(on|off)$/.test(q.get('plexus'))) root.setAttribute('data-plexus', q.get('plexus'));
+        // The sun/moon button: the other theme, for this visit. Back on the device's own theme, the address is clean again.
+        window.siteTheme = { toggle: function () {
+          var next = root.getAttribute('data-theme') === 'apollo-white' ? 'dark' : 'light';
+          forced = (next === 'light') === device.matches ? null : next;
+          draw();
+          var u = new URL(location.href);
+          if (forced) u.searchParams.set('theme', forced); else u.searchParams.delete('theme');
+          history.replaceState(null, '', u);
+        } };
+        addEventListener('click', function (e) {
+          var plexus = root.getAttribute('data-plexus');
+          var a = (forced || plexus) && e.target.closest && e.target.closest('a[href]');
+          if (!a || a.origin !== location.origin || a.pathname === location.pathname) return;
+          var u = new URL(a.href);
+          if (forced) u.searchParams.set('theme', forced);
+          if (plexus) u.searchParams.set('plexus', plexus);
+          a.href = u.href;
+        }, true);
+      })();
+    </script>
     <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <!-- NURVUS: its CSS, the Tokyo Neon theme, and every script its parts import, fetched at once (vendor/nurvus/VERSION) -->
     <link rel="stylesheet" href="/vendor/nurvus/nurvus.css" />
     <link rel="stylesheet" href="/vendor/nurvus/themes/tokyo-neon.css" />
+    <link rel="stylesheet" href="/vendor/nurvus/themes/apollo-white.css" />
     <link rel="modulepreload" href="/vendor/nurvus/nurvus.js" />
     <link rel="modulepreload" href="/vendor/nurvus/respawn/Button.js" />
     <link rel="modulepreload" href="/vendor/nurvus/lib/classnames.js" />
@@ -31,6 +70,9 @@
     <link rel="modulepreload" href="/vendor/nurvus/fieldId.js" />
     <link rel="modulepreload" href="/vendor/nurvus/radarChart.js" />
     <link rel="modulepreload" href="/vendor/nurvus/respawn/LanguageSwitcher.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Tooltip.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/tooltip.js" />
+    <link rel="modulepreload" href="/vendor/nurvus/respawn/Kbd.js" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>

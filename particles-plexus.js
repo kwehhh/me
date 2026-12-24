@@ -5,8 +5,26 @@
  * background shows through. Honors prefers-reduced-motion (static frame).
  *
  * Neon hues (cyan / purple / magenta / pink) suit the Tokyo Night palette.
+ *
+ * Light (<html data-theme="apollo-white">, 23 Dec 2026): the same field, calmer for a white page: deeper, less
+ * saturated dots at 55%, fainter lines, and about 60% as many.
+ *
+ * Off in light and on in dark (John, 23 Dec 2026) until the home page's sparkles button says otherwise:
+ * <html data-plexus="on|off"> (?plexus= in the address starts it there). The field follows theme and button as they change.
  */
 (function () {
+  const root = document.documentElement;
+  let light, off, LOOK;
+  const readLook = () => {
+    light = root.getAttribute('data-theme') === 'apollo-white';
+    const asked = root.getAttribute('data-plexus'); // 'on' / 'off' once the visitor pressed the button
+    off = asked ? asked === 'off' : light;
+    LOOK = light
+      ? { sat: 70, lum: 52, dot: 0.55, line: 0.22, area: 12500 }
+      : { sat: 100, lum: 65, dot: 1, line: 0.4, area: 7500 };
+  };
+  readLook();
+  const ink = (hue, alpha) => `hsla(${hue}, ${LOOK.sat}%, ${LOOK.lum}%, ${alpha})`;
   const canvas = document.createElement('canvas');
   canvas.id = 'plexus';
   Object.assign(canvas.style, {
@@ -40,8 +58,8 @@
       this.radius = Math.random() * 2.5 + 1;
 
       const hues = [190, 270, 310, 340]; // cyan, purple, magenta, pink
-      const randomHue = hues[Math.floor(Math.random() * hues.length)];
-      this.color = `hsl(${randomHue}, 100%, 65%)`;
+      this.hue = hues[Math.floor(Math.random() * hues.length)];
+      this.color = light ? ink(this.hue, LOOK.dot) : `hsl(${this.hue}, 100%, 65%)`;
     }
 
     update() {
@@ -73,7 +91,7 @@
 
   function initParticles() {
     particles = [];
-    const numberOfParticles = Math.floor((canvas.width * canvas.height) / 7500);
+    const numberOfParticles = Math.floor((canvas.width * canvas.height) / LOOK.area);
     for (let i = 0; i < numberOfParticles; i++) particles.push(new Particle());
   }
 
@@ -108,8 +126,23 @@
     lastW = w;
     sizeCanvas();
     if (widthChanged) initParticles();
-    if (reduceMotion) { particles.forEach((p) => p.draw()); drawLines(); }
+    if (reduceMotion) still();
   }
+
+  // One frame that doesn't move (reduced motion), or none when the field is off.
+  function still() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (off) return;
+    particles.forEach((p) => p.draw());
+    drawLines();
+  }
+
+  // The theme (the device's setting) or the off button changed: the same field in the new look.
+  new MutationObserver(() => {
+    readLook();
+    initParticles();
+    if (reduceMotion) still();
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-plexus'] });
 
   function drawLines() {
     for (let i = 0; i < particles.length; i++) {
@@ -122,8 +155,8 @@
           const gradient = ctx.createLinearGradient(
             particles[i].x, particles[i].y, particles[j].x, particles[j].y
           );
-          gradient.addColorStop(0, particles[i].color.replace('65%)', `65%, ${opacity * 0.4})`).replace('hsl', 'hsla'));
-          gradient.addColorStop(1, particles[j].color.replace('65%)', `65%, ${opacity * 0.4})`).replace('hsl', 'hsla'));
+          gradient.addColorStop(0, ink(particles[i].hue, opacity * LOOK.line));
+          gradient.addColorStop(1, ink(particles[j].hue, opacity * LOOK.line));
           ctx.strokeStyle = gradient;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -137,6 +170,7 @@
 
   function renderFrame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (off) return;
     particles.forEach((p) => { p.update(); p.draw(); });
     drawLines();
   }
@@ -157,9 +191,7 @@
 
   resizeCanvas();
   if (reduceMotion) {
-    // one static frame, no animation
-    particles.forEach((p) => p.draw());
-    drawLines();
+    still();
   } else {
     animate();
   }

@@ -52,7 +52,7 @@
 import Spawn from './vendor/spawn.js';
 // NURVUS's parts, as browser-ready pieces (vendor/nurvus/, written by nurvus-vendor; its VERSION says how). One address
 // for every import: the pieces' own note.
-import { Button, Tag, Progress, RadarChart, LanguageSwitcher } from '/vendor/nurvus/nurvus.js';
+import { Button, Tag, Progress, RadarChart, LanguageSwitcher, Tooltip } from '/vendor/nurvus/nurvus.js';
 
 /* ------------------------------------------------------------------ */
 /* Data (the words are in i18n/<language>.js, under the same keys)    */
@@ -245,6 +245,70 @@ const buildSwitcher = (words) => {
   return languages.length > 1
     ? LanguageSwitcher({ languages, current: words.lang, label: words.languageLabel, className: 'lang-switch' })
     : null;
+};
+
+// The site's two buttons (John, 23 Dec 2026), icons alone with their names for screen readers:
+// - the theme: a sun in light, a moon in dark; a press switches it for the visit (index.html's siteTheme);
+// - the particles (sparkles): the moving background, off in light and on in dark until pressed; quiet (ghost) when off.
+//   A press sets <html data-plexus="on|off">, which particles-plexus.js follows and the page's links carry.
+// Nothing is stored: a new visit starts on the device's theme. At the top left of the page (John's A) and in the bar.
+const buildControls = (words, className, align) => {
+  const root = document.documentElement;
+  const box = Spawn({ className: `site-controls ${className}` });
+  const draw = () => {
+    const light = root.getAttribute('data-theme') === 'apollo-white';
+    const asked = root.getAttribute('data-plexus');
+    const off = asked ? asked === 'off' : light;
+    const held = ['theme-toggle', 'plexus-toggle'].find((name) => document.activeElement?.classList.contains(name) && box.contains(document.activeElement));
+    // An icon alone gets its name twice over: aria-label for screen readers, a NURVUS Tooltip for everyone else.
+    const tipped = (key, label, props) => Tooltip({ id: `${className}-${key}-tip`, content: label, align, children: Button({ size: 'small', shape: 'round', 'aria-label': label, ...props }) });
+    box.replaceChildren(
+      tipped('theme', light ? words.theme.light : words.theme.dark, { type: 'secondary', icon: light ? 'sun' : 'moon', className: 'theme-toggle', onClick: () => window.siteTheme.toggle() }),
+      tipped('plexus', off ? words.particles.off : words.particles.on, { type: off ? 'ghost' : 'secondary', icon: 'sparkles', className: 'plexus-toggle', onClick: () => root.setAttribute('data-plexus', off ? 'on' : 'off') }),
+    );
+    if (held) box.querySelector(`.${held}`)?.focus();
+  };
+  draw();
+  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-plexus'] });
+  return box;
+};
+
+// The bar that follows the page down (TRY-OUT, John, 23 Dec 2026: "a fixed header with my name and avatar"): the photo
+// and the name (a link back to the top), GitHub and LinkedIn as their marks alone (the same two links as the hero's
+// buttons, quick to reach), and the two buttons. It slides in once the hero's GitHub and LinkedIn buttons have scrolled
+// off the top, so neither they nor the name are on screen twice, and can't be reached (inert) while it is away.
+const buildBar = (words) => {
+  const bar = Spawn({
+    className: 'top-bar',
+    children: Spawn({
+      className: 'top-bar-inner',
+      children: [
+        Spawn({ tag: 'a', className: 'top-bar-me', href: '#top', children: [Spawn({ tag: 'img', src: '/avatar.png', alt: '', width: 32, height: 32 }), Spawn({ tag: 'span', children: words.name })] }),
+        Spawn({
+          className: 'top-bar-end',
+          children: [
+            Spawn({
+              className: 'top-bar-links',
+              children: [['GitHub', LINKS.github, ICON.github, 'primary'], ['LinkedIn', LINKS.linkedin, ICON.linkedin, 'secondary']].map(([name, href, mark, type]) =>
+                Tooltip({ id: `top-bar-${name.toLowerCase()}-tip`, content: name, children: Button({ href, target: '_blank', rel: 'noopener', size: 'small', shape: 'round', type, className: 'top-bar-link', 'aria-label': name, children: icon(mark, 'brand-ico') }) })),
+            }),
+            buildControls(words, 'site-controls-bar', 'end'),
+          ],
+        }),
+      ],
+    }),
+  });
+  bar.inert = true;
+  requestAnimationFrame(() => {
+    const name = document.querySelector('.hero-actions');
+    if (!name || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([entry]) => {
+      const shown = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      bar.classList.toggle('is-shown', shown);
+      bar.inert = !shown;
+    }).observe(name);
+  });
+  return bar;
 };
 
 // NURVUS RadarChart (r4) in the site's card: 8 axes, 4 rings, the highest point starred, the numbers in a list for
@@ -482,6 +546,8 @@ export default function drawPage(words) {
     className: 'page',
     children: [
       buildSwitcher(words),
+      buildControls(words, 'site-controls-top', 'start'),
+      buildBar(words),
       buildHero(words),
       buildAbout(words),
       buildStats(words),

@@ -25,6 +25,8 @@ export default {
     description: 'John Yagiz — デザインシステムとデータ可視化を専門とするシニアフロントエンドエンジニア。',
   },
   languageLabel: '言語',
+  particles: { on: 'パーティクル: オン', off: 'パーティクル: オフ' },
+  theme: { light: 'テーマ: ライト', dark: 'テーマ: ダーク' },
   name: 'John Yagiz',
 
   hero: {
