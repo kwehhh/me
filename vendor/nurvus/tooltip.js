@@ -1,0 +1,1 @@
+export const keyboardFocus=t=>{try{return!!t&&t.matches(":focus-visible")}catch(t){return!0}};export const modKey=()=>{if("undefined"==typeof navigator)return"Ctrl";const t=navigator,r=t.userAgentData&&t.userAgentData.platform||navigator.platform||navigator.userAgent;return/mac|iphone|ipad|ipod/i.test(r)?"⌘":"Ctrl"};

@@ -1,0 +1,1 @@
+import s from"../lib/classnames.js";import a from"../constants.js";import{spawn as e}from"./spawn.js";import{updatable as r}from"./update.js";export default function t(t={}){return r(({keys:r,children:t,className:m,...n})=>e({tag:"kbd",className:s(m,"kbd",a.CLASS_PREFIX),...n,children:(r&&r.length?r:[t]).map(s=>e({tag:"kbd",className:"kbd-key",children:s}))}),t)}

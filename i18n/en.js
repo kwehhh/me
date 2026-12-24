@@ -21,6 +21,10 @@ export default {
   },
   /** What screen readers call the language switcher. */
   languageLabel: 'Language',
+  /** The button that turns the moving background off and on (light theme only). */
+  particles: { on: 'Particles: On', off: 'Particles: Off' },
+  /** The sun/moon button: the theme showing now. Pressing it switches to the other for the visit. */
+  theme: { light: 'Theme: Light', dark: 'Theme: Dark' },
   /** The name at the top, the photo's description and the © line. */
   name: 'John Yagiz',
 

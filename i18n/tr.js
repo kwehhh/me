@@ -25,6 +25,8 @@ export default {
     description: 'John Yağız — tasarım sistemleri ve veri görselleştirmede uzmanlaşmış kıdemli front-end mühendisi.',
   },
   languageLabel: 'Dil',
+  particles: { on: 'Parçacıklar: Açık', off: 'Parçacıklar: Kapalı' },
+  theme: { light: 'Tema: Açık', dark: 'Tema: Koyu' },
   name: 'John Yağız',
 
   hero: {

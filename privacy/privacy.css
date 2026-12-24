@@ -1,5 +1,6 @@
 /* One stylesheet for the page, so the built page keeps this order: the theme, the site's styles, then the page's own. */
 @import "../vendor/nurvus/themes/tokyo-neon.css";
+@import "../vendor/nurvus/themes/apollo-white.css";
 @import "../styles.css";
 
 /* The small privacy page (17 Dec 2026, John: "ok add to a 'small' page"): the site's own look, one column. */

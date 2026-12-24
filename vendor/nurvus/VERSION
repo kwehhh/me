@@ -1,8 +1,8 @@
-@nurvus/ui@0.1.0-alpha.1
-parts: Button, Tag, Progress, RadarChart, LanguageSwitcher
-themes: tokyo-neon
+@nurvus/ui@0.1.0-alpha.1 (built from NURVUS main 262c5e1, 24 Dec 2026)
+parts: Button, Tag, Progress, RadarChart, LanguageSwitcher, Tooltip
+themes: tokyo-neon, apollo-white
 theme API: no
-made by: nurvus-vendor --parts Button,Tag,Progress,RadarChart,LanguageSwitcher --theme tokyo-neon --out vendor/nurvus
+made by: nurvus-vendor --parts Button,Tag,Progress,RadarChart,LanguageSwitcher,Tooltip --theme tokyo-neon,apollo-white --out vendor/nurvus
 files:
 nurvus.js
 respawn/Button.js
@@ -26,6 +26,10 @@ respawn/RadarChart.js
 fieldId.js
 radarChart.js
 respawn/LanguageSwitcher.js
+respawn/Tooltip.js
+tooltip.js
+respawn/Kbd.js
 nurvus.css
 themes/tokyo-neon.css
+themes/apollo-white.css
 VERSION
