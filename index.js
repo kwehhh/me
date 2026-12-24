@@ -110,7 +110,8 @@ const EXPERIENCE = [
 ];
 
 // The project cards ("Proof" cards; John, 17 Dec 2026, picked from three on a localhost test card). Each: a picture
-// (a shot of the live site in img/projects/, made by tools/shoot-project-pictures.mjs, or a code or ASCII picture), a
+// (a shot of the live site in img/projects/, made by tools/shoot-project-pictures.mjs, or a code or ASCII picture; a
+// site with a light look has a second shot, `picLight`, that the card shows in the light theme), a
 // line, stack words, up to three numbers anyone can check (the live sites, the public repos, npm; checked 17 Dec 2026),
 // and links. A live app whose code isn't public has no `repo`. Its line and numbers are the language's
 // (words.projects.items[key]); a badge is a word (words.projects.badges[name]), the npm link, or a year.
@@ -125,9 +126,18 @@ const GOBLIN = String.raw`                         .--------.
         /|    |\
        d |    | b
         _|    |_          $   $   $`;
+// A card's picture follows the theme: the light shot in the light theme when the project has one, the other shot
+// otherwise. One <img> whose address changes, so a visitor downloads only the pictures of the theme they are on.
+const themedPicture = (p, props) => {
+  const root = document.documentElement;
+  const src = () => (root.getAttribute('data-theme') === 'apollo-white' && p.picLight) || p.pic;
+  const img = Spawn({ tag: 'img', src: src(), ...props });
+  if (p.picLight) new MutationObserver(() => { if (img.getAttribute('src') !== src()) img.setAttribute('src', src()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  return img;
+};
 const PROJECTS = [
   {
-    key: 'fieldrun', name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: '/img/projects/fieldrun.jpg',
+    key: 'fieldrun', name: 'FieldRun', url: 'https://fieldrun.app/', site: 'fieldrun.app', pic: '/img/projects/fieldrun.jpg', picLight: '/img/projects/fieldrun-light.jpg',
     badges: ['live', 'privateCode'],
     // John, 17 Dec 2026: "field run is also built together with kamil".
     withKamil: true,
@@ -135,7 +145,7 @@ const PROJECTS = [
   },
   {
     // John, 19 Dec 2026: "Add WordMe.sh as well to the list". Words from wordme.sh's own front page; its code is private.
-    key: 'wordme', name: 'WordMe.sh', url: 'https://wordme.sh/', site: 'wordme.sh', pic: '/img/projects/wordme.jpg',
+    key: 'wordme', name: 'WordMe.sh', url: 'https://wordme.sh/', site: 'wordme.sh', pic: '/img/projects/wordme.jpg', picLight: '/img/projects/wordme-light.jpg',
     badges: ['live', 'privateCode'],
     stack: ['React', 'TypeScript', 'NURVUS'],
   },
@@ -146,13 +156,13 @@ const PROJECTS = [
     stack: ['Laravel', 'Vue', 'TypeScript'],
   },
   {
-    key: 'nurvus', name: 'NURVUS Design System', url: 'https://design.nurvus.ai/', site: 'design.nurvus.ai', pic: '/img/projects/nurvus.jpg',
+    key: 'nurvus', name: 'NURVUS Design System', url: 'https://design.nurvus.ai/', site: 'design.nurvus.ai', pic: '/img/projects/nurvus.jpg', picLight: '/img/projects/nurvus-light.jpg',
     repo: 'https://github.com/kwehhh/nurvus-design-system', npm: 'https://www.npmjs.com/package/@nurvus/ui',
     badges: ['live', 'npm'],
     stack: ['TypeScript', 'React', 'SCSS'],
   },
   {
-    key: 'animated', name: 'CSS Animation Factory', url: 'https://animated.nurvus.ai/', site: 'animated.nurvus.ai', pic: '/img/projects/animated.jpg',
+    key: 'animated', name: 'CSS Animation Factory', url: 'https://animated.nurvus.ai/', site: 'animated.nurvus.ai', pic: '/img/projects/animated.jpg', picLight: '/img/projects/animated-light.jpg',
     repo: 'https://github.com/kwehhh/css-animation-factory',
     badges: ['live'],
     stack: ['React', 'JavaScript', 'CSS'],
@@ -468,7 +478,7 @@ const buildProjects = (words) =>
           // "↗ Launch" and GitHub: NURVUS Buttons, small and round (r4); GitHub is the quiet one.
           const button = (href, text, type, label, className) => Button({ href, target: '_blank', rel: 'noopener', size: 'small', shape: 'round', type, 'aria-label': label, className, children: text });
           const picture = p.pic
-            ? Spawn({ className: 'pcard-pic', children: Spawn({ tag: 'img', src: p.pic, alt: words.projects.pictureAlt(p.name), loading: 'lazy', width: 1000, height: 625 }) })
+            ? Spawn({ className: 'pcard-pic', children: themedPicture(p, { alt: words.projects.pictureAlt(p.name), loading: 'lazy', width: 1000, height: 625 }) })
             : p.ascii
               ? Spawn({ className: 'pcard-pic pcard-ascii', role: 'img', 'aria-label': own.pictureLabel, children: Spawn({ tag: 'pre', 'aria-hidden': 'true', children: p.ascii }) })
               : Spawn({ className: 'pcard-pic pcard-code', 'aria-hidden': 'true', children: Spawn({ tag: 'pre', children: p.code }) });
